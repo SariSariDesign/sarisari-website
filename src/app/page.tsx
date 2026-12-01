@@ -27,6 +27,7 @@ import {
   useCases,
 } from "@/content/site";
 import { isExternal } from "@/lib/links";
+import { ctaTrack } from "@/lib/tracking";
 
 export default function Home() {
   return (
@@ -85,6 +86,7 @@ function Hero() {
                 href={cta.href}
                 variant={cta.variant}
                 external={isExternal(cta.href)}
+                track={ctaTrack("hero", cta.href)}
               >
                 {cta.label}
               </Button>
@@ -257,7 +259,7 @@ function Faq() {
                 {faq.intro.after}
               </p>
               <div>
-                <Button href={faq.cta.href} external>
+                <Button href={faq.cta.href} external track={ctaTrack("faq", faq.cta.href)}>
                   {faq.cta.label}
                 </Button>
               </div>

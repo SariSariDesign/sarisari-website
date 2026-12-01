@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { homePricing } from "@/content/site";
 import { isExternal } from "@/lib/links";
+import { ctaTrack } from "@/lib/tracking";
 import { Button } from "./Button";
 import { Reveal } from "./Reveal";
 import { Placeholder } from "./Placeholder";
@@ -40,7 +41,12 @@ export function HomePricing({ showScorecard = true }: { showScorecard?: boolean 
               </Link>
             </p>
             <div className="mt-2 flex flex-col items-start gap-4">
-              <Button href={scale.cta.href} variant="white" external={isExternal(scale.cta.href)}>
+              <Button
+                href={scale.cta.href}
+                variant="white"
+                external={isExternal(scale.cta.href)}
+                track={ctaTrack("pricing", scale.cta.href)}
+              >
                 {scale.cta.label}
               </Button>
               <Link
@@ -110,6 +116,7 @@ export function HomePricing({ showScorecard = true }: { showScorecard?: boolean 
                   variant="secondary"
                   size="medium"
                   external={isExternal(o.cta.href)}
+                  track={ctaTrack("pricing", o.cta.href)}
                 >
                   {o.cta.label}
                 </Button>
@@ -149,6 +156,7 @@ export function HomePricing({ showScorecard = true }: { showScorecard?: boolean 
               <Button
                 href={scorecard.cta.href}
                 external={isExternal(scorecard.cta.href)}
+                track={ctaTrack("pricing", scorecard.cta.href)}
               >
                 {scorecard.cta.label}
               </Button>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Button } from "@/components/Button";
+import { ctaTrack } from "@/lib/tracking";
 import { FooterCta } from "@/components/FooterCta";
 import { Nav } from "@/components/Nav";
 import { OfferCards } from "@/components/OfferCards";
@@ -24,7 +25,7 @@ export default function ActivationDiagnosticPage() {
         <Section className="bg-neutral-100">
           <PageHeader eyebrow={diagnostic.eyebrow} title={diagnostic.title} intro={diagnostic.intro} />
           <Reveal className="mt-8">
-            <Button href={diagnostic.cta.href} external>
+            <Button href={diagnostic.cta.href} external track={ctaTrack("diagnostic_page", diagnostic.cta.href)}>
               {diagnostic.cta.label}
             </Button>
           </Reveal>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { contact } from "@/content/site";
+import { trackLead } from "@/lib/tracking";
 
 type State = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "error"; message: string };
 
@@ -16,6 +17,10 @@ export function ContactForm() {
   const [state, setState] = useState<State>({ kind: "idle" });
   const f = contact.form;
   const statusRef = useRef<HTMLParagraphElement>(null);
+  // Synchronous guards: state updates are async, so a fast double-click could start two posts,
+  // and a lead must be counted once even if this component re-renders.
+  const inFlight = useRef(false);
+  const leadSent = useRef(false);
 
   // The form unmounts on success, dropping focus; move it to the confirmation so it is announced.
   useEffect(() => {
@@ -24,6 +29,8 @@ export function ContactForm() {
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (inFlight.current || leadSent.current) return;
+    inFlight.current = true;
     setState({ kind: "sending" });
     const body = Object.fromEntries(new FormData(e.currentTarget));
     try {
@@ -33,10 +40,18 @@ export function ContactForm() {
         body: JSON.stringify(body),
       });
       const json = await res.json().catch(() => ({}));
-      if (res.ok) setState({ kind: "sent" });
-      else setState({ kind: "error", message: json.error ?? f.fallbackError });
+      // Server success = a 2xx with `{ ok: true }` (what /api/contact returns once Attio has the lead).
+      if (res.ok && json.ok === true) {
+        if (!leadSent.current) {
+          leadSent.current = true;
+          trackLead("contact_say_hello");
+        }
+        setState({ kind: "sent" });
+      } else setState({ kind: "error", message: json.error ?? f.fallbackError });
     } catch {
       setState({ kind: "error", message: f.fallbackError });
+    } finally {
+      inFlight.current = false;
     }
   }
 

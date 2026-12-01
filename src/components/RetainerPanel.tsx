@@ -1,3 +1,4 @@
+import { ctaTrack, trackSlug } from "@/lib/tracking";
 import { Button } from "./Button";
 
 export type Retainer = {
@@ -26,7 +27,11 @@ export function RetainerPanel({ retainer: r }: { retainer: Retainer }) {
         </div>
         <p className="text-body text-neutral-700">{r.description}</p>
         <div>
-          <Button href={r.cta.href} external>
+          <Button
+            href={r.cta.href}
+            external
+            track={ctaTrack(`retainer_${trackSlug(r.name ?? r.id ?? "panel")}`, r.cta.href)}
+          >
             {r.cta.label}
           </Button>
         </div>

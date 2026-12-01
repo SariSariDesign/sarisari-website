@@ -11,6 +11,8 @@ type Props = {
   /** Opens in a new tab with rel="noopener noreferrer" (used for offsite CTAs like Calendly). */
   external?: boolean;
   className?: string;
+  /** Stable analytics label, rendered as `data-track` (see ctaTrack in lib/tracking). */
+  track?: string;
 };
 
 /**
@@ -24,6 +26,7 @@ export function Button({
   size = "large",
   external = false,
   className = "",
+  track,
 }: Props) {
   const base =
     "group ds-label inline-flex items-center gap-2 text-label transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-300";
@@ -44,7 +47,12 @@ export function Button({
     : {};
 
   return (
-    <Link href={href} className={`${base} ${shape} ${skin} ${className}`} {...externalProps}>
+    <Link
+      href={href}
+      className={`${base} ${shape} ${skin} ${className}`}
+      data-track={track}
+      {...externalProps}
+    >
       {children}
       <Arrow />
     </Link>

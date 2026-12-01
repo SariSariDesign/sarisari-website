@@ -1,4 +1,5 @@
 import { isExternal } from "@/lib/links";
+import { ctaTrack } from "@/lib/tracking";
 
 export type OfferCard = {
   id: string;
@@ -35,6 +36,7 @@ export function OfferGrid({ offers }: { offers: OfferCard[] }) {
             <div className={`h-px ${o.featured ? "bg-primary-300" : "bg-neutral-300"}`} />
             <a
               href={o.cta.href}
+              data-track={ctaTrack("start_pricing", o.cta.href)}
               {...(ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}
               className={`ds-label flex h-12 items-center justify-center rounded text-label transition-colors duration-150 ease-out ${o.featured ? "bg-neutral-100 text-primary-500 hover:bg-neutral-200" : "bg-primary-400 text-neutral-100 hover:bg-primary-500"}`}
             >

@@ -32,7 +32,13 @@ export default function ContactPage() {
               loading="lazy"
               className="h-[720px] w-full rounded border border-neutral-300 bg-white"
             />
-            <a href={BOOKING_URL} target="_blank" rel="noopener noreferrer" className="text-body-s text-primary-400 underline">
+            <a
+              href={BOOKING_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-track="contact_calendly_fallback_book_call"
+              className="text-body-s text-primary-400 underline"
+            >
               Calendar not loading? Open it in Calendly.
             </a>
           </div>

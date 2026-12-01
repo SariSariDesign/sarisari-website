@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Accordion } from "@/components/Accordion";
 import { Button } from "@/components/Button";
+import { ctaTrack } from "@/lib/tracking";
 import { Eyebrow } from "@/components/Eyebrow";
 import { FooterCta } from "@/components/FooterCta";
 import { Gridlines } from "@/components/Gridlines";
@@ -35,7 +36,7 @@ export default function StartPage() {
           <Link href="/" aria-label="Sari Sari Design home" className="py-2">
             <Wordmark className="text-[24px] text-neutral-1000" />
           </Link>
-          <Button href={squeeze.cta.href} size="medium" external>
+          <Button href={squeeze.cta.href} size="medium" external track={ctaTrack("start_header", squeeze.cta.href)}>
             {squeeze.cta.label}
           </Button>
         </div>
@@ -52,10 +53,10 @@ export default function StartPage() {
               </h1>
               <p className="max-w-[52ch] text-lead text-neutral-700">{squeeze.hero.subhead}</p>
               <div className="flex flex-wrap items-center gap-4">
-                <Button href={squeeze.hero.cta.href} external>
+                <Button href={squeeze.hero.cta.href} external track={ctaTrack("start_hero", squeeze.hero.cta.href)}>
                   {squeeze.hero.cta.label}
                 </Button>
-                <Button href={squeeze.hero.secondary.href} variant="ghost">
+                <Button href={squeeze.hero.secondary.href} variant="ghost" track={ctaTrack("start_hero", squeeze.hero.secondary.href)}>
                   {squeeze.hero.secondary.label}
                 </Button>
               </div>
@@ -217,7 +218,7 @@ export default function StartPage() {
             <div className="col-span-full flex flex-col gap-8 lg:col-span-4">
               <SectionHeader headingId="faq-h" headline={faq.headline} className="" />
               <div>
-                <Button href={squeeze.cta.href} external>
+                <Button href={squeeze.cta.href} external track={ctaTrack("start_faq", squeeze.cta.href)}>
                   {squeeze.cta.label}
                 </Button>
               </div>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { BookingTracker } from "@/components/BookingTracker";
 import { Button } from "@/components/Button";
 import { FooterCta } from "@/components/FooterCta";
 import { Nav } from "@/components/Nav";
@@ -7,6 +8,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { Section } from "@/components/Section";
 import { thankYou } from "@/content/site";
 import { isExternal } from "@/lib/links";
+import { ctaTrack } from "@/lib/tracking";
 
 type Slug = keyof typeof thankYou.offers;
 type Props = { params: Promise<{ offer: string }> };
@@ -34,6 +36,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * Calendly redirects here after a booking (set per event type: Booking page options →
  * Confirmation page → Redirect to an external site). GTM counts the booking as a page view
  * on /thank-you/<offer> (trigger "Page View - Thank You" → GA4 `call_booked`).
+ * BookingTracker also pushes a `booking_success` dataLayer event, once per booking, so a reload,
+ * back/forward or a second tab doesn't count it twice (see trackBookingOnce in lib/tracking).
  */
 export default async function ThankYouPage({ params }: Props) {
   const { offer } = await params;
@@ -42,6 +46,7 @@ export default async function ThankYouPage({ params }: Props) {
   return (
     <>
       <Nav />
+      <BookingTracker type={offer} />
       <main>
         <Section className="bg-neutral-100">
           <PageHeader eyebrow={o.name} title={thankYou.title} intro={thankYou.intro} />
@@ -65,10 +70,18 @@ export default async function ThankYouPage({ params }: Props) {
           <div className="mt-10 flex flex-col items-start gap-6">
             <p className="max-w-[56ch] text-body text-neutral-700">{thankYou.next}</p>
             <div className="flex flex-wrap items-center gap-4">
-              <Button href={thankYou.primary.href} external={isExternal(thankYou.primary.href)}>
+              <Button
+                href={thankYou.primary.href}
+                external={isExternal(thankYou.primary.href)}
+                track={ctaTrack("thank_you", thankYou.primary.href)}
+              >
                 {thankYou.primary.label}
               </Button>
-              <Button href={thankYou.secondary.href} variant="secondary">
+              <Button
+                href={thankYou.secondary.href}
+                variant="secondary"
+                track={ctaTrack("thank_you", thankYou.secondary.href)}
+              >
                 {thankYou.secondary.label}
               </Button>
             </div>
