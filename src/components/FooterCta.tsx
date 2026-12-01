@@ -2,8 +2,10 @@ import Link from "next/link";
 import type { CtaContent } from "@/content/case-studies/types";
 import { footer, footerCta } from "@/content/site";
 import { isExternal } from "@/lib/links";
+import { ctaTrack } from "@/lib/tracking";
 import { Button } from "./Button";
 import { Gridlines } from "./Gridlines";
+import { PrivacyChoices } from "./PrivacyChoices";
 import { Wordmark } from "./Wordmark";
 
 /** Closing blue (primary-400) CTA band (grain, display-l) + the footer. Shared across all pages. */
@@ -40,7 +42,10 @@ export function FooterCta({
               {c.subhead}
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-4">
-              <Button href={c.primary.href} variant="white" external={isExternal(c.primary.href)}>
+              <Button href={c.primary.href} variant="white"
+                external={isExternal(c.primary.href)}
+                track={ctaTrack("footer_cta", c.primary.href)}
+              >
                 {c.primary.label}
               </Button>
               {c.secondary && (
@@ -48,6 +53,7 @@ export function FooterCta({
                   href={c.secondary.href}
                   variant="outline-light"
                   external={isExternal(c.secondary.href)}
+                  track={ctaTrack("footer_cta", c.secondary.href)}
                 >
                   {c.secondary.label}
                 </Button>
@@ -81,6 +87,7 @@ export function FooterCta({
                   {l.label}
                 </Link>
               ))}
+              <PrivacyChoices />
               <span className="text-neutral-600">{footer.copyright}</span>
             </div>
           </div>

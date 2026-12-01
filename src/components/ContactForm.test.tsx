@@ -1,9 +1,17 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ContactForm } from "./ContactForm";
 
 afterEach(() => vi.unstubAllGlobals());
+beforeEach(() => {
+  (window as unknown as { dataLayer?: unknown[] }).dataLayer = [];
+});
+
+const leads = () =>
+  ((window as unknown as { dataLayer: Record<string, unknown>[] }).dataLayer ?? []).filter(
+    (e) => e.event === "generate_lead",
+  );
 
 async function fill() {
   const user = userEvent.setup();
@@ -32,5 +40,47 @@ describe("ContactForm", () => {
     render(<ContactForm />);
     await fill();
     expect(await screen.findByRole("alert")).toHaveTextContent("Enter a valid email.");
+  });
+
+  it("pushes generate_lead once, only after the server confirms, with no personal data", async () => {
+    let resolve!: (r: Response) => void;
+    vi.stubGlobal("fetch", vi.fn().mockReturnValue(new Promise<Response>((r) => (resolve = r))));
+    render(<ContactForm />);
+    await fill();
+    expect(leads()).toHaveLength(0); // clicked submit, server hasn't answered
+    resolve(Response.json({ ok: true }));
+    await screen.findByRole("status");
+    expect(leads()).toEqual([{ event: "generate_lead", form_id: "contact_say_hello" }]);
+    const text = JSON.stringify((window as unknown as { dataLayer: unknown[] }).dataLayer);
+    expect(text).not.toMatch(/Ada|ada@example|Hello/);
+  });
+
+  it("never pushes generate_lead on a server error, a 2xx without ok, or a network failure", async () => {
+    for (const impl of [
+      () => Promise.resolve(Response.json({ error: "Enter a valid email." }, { status: 400 })),
+      () => Promise.resolve(Response.json({}, { status: 200 })),
+      () => Promise.reject(new Error("offline")),
+    ]) {
+      vi.stubGlobal("fetch", vi.fn().mockImplementation(impl));
+      const { unmount } = render(<ContactForm />);
+      await fill();
+      await screen.findByRole("alert");
+      unmount();
+    }
+    expect(leads()).toHaveLength(0);
+  });
+
+  it("a double submit posts once and counts one lead", async () => {
+    let resolve!: (r: Response) => void;
+    const fetchMock = vi.fn().mockReturnValue(new Promise<Response>((r) => (resolve = r)));
+    vi.stubGlobal("fetch", fetchMock);
+    const { container } = render(<ContactForm />);
+    await fill();
+    const form = container.querySelector("form")!;
+    form.requestSubmit(); // second submit while the first is in flight (e.g. Enter key)
+    resolve(Response.json({ ok: true }));
+    await screen.findByRole("status");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(leads()).toHaveLength(1);
   });
 });

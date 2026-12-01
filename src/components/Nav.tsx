@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { nav } from "@/content/site";
+import { ctaTrack } from "@/lib/tracking";
 import { Button } from "./Button";
 import { Wordmark } from "./Wordmark";
 
@@ -72,6 +73,7 @@ export function Nav() {
             href={nav.cta.href}
             size="medium"
             external
+            track={ctaTrack("nav", nav.cta.href)}
             className={compact ? "px-4! py-2! text-label!" : ""}
           >
             {nav.cta.label}
@@ -105,6 +107,7 @@ export function Nav() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => setOpen(false)}
+            data-track={ctaTrack("nav_menu", nav.cta.href)}
             className="text-primary-400"
           >
             {nav.cta.label}
