@@ -17,6 +17,7 @@ import { TickNav } from "@/components/TickNav";
 import { UseCases } from "@/components/UseCases";
 import { WorkTile } from "@/components/WorkTile";
 import { HangingShop } from "@/components/regulars/HangingShop";
+import { JsonLd } from "@/components/JsonLd";
 import {
   about,
   caseStudiesSection,
@@ -27,11 +28,16 @@ import {
   useCases,
 } from "@/content/site";
 import { isExternal } from "@/lib/links";
+import { routeMetadata } from "@/lib/metadata";
 import { ctaTrack } from "@/lib/tracking";
+
+// Title, description and link preview stay the layout defaults; this adds the canonical tag.
+export const metadata = routeMetadata("/");
 
 export default function Home() {
   return (
     <>
+      <JsonLd path="/" />
       <Nav />
       <main>
         <Hero />

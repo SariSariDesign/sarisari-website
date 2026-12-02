@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
+import { routeMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = { title: "Terms & Conditions" };
+export const metadata: Metadata = routeMetadata("/terms");
 
 const EMAIL = "hello@sarisari.design";
 const mail = <a href={`mailto:${EMAIL}`}>{EMAIL}</a>;
@@ -10,6 +11,7 @@ const mail = <a href={`mailto:${EMAIL}`}>{EMAIL}</a>;
 export default function Terms() {
   return (
     <LegalPage
+      path="/terms"
       title="Terms & Conditions"
       effectiveDate="November 9, 2026"
       intro={
