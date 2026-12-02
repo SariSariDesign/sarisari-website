@@ -1,25 +1,15 @@
 import type { MetadataRoute } from "next";
-import { publishedCaseStudies } from "@/content/case-studies";
+import { absoluteUrl, indexableRoutes } from "@/lib/seo/routes";
 
-const BASE = "https://www.sarisari.design";
-
-/** Generated at /sitemap.xml. Thank-you pages, scorecard share links (/s/*) and the ads squeeze page stay out. */
+/**
+ * Generated at /sitemap.xml from the list of indexable pages (lib/seo/routes.ts), the same
+ * list that drives canonical tags, JSON-LD and /llms.txt. Thank-you pages, scorecard share
+ * links (/s/*) and the ads squeeze page aren't in that list, so they stay out.
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = [
-    "",
-    "/services",
-    "/services/retainers",
-    "/services/activation-diagnostic",
-    "/work",
-    "/scorecard-preview",
-    "/contact",
-    "/privacy",
-    "/terms",
-  ];
-  const work = publishedCaseStudies.map((c) => `/work/${c.slug}`);
-  return [...pages, ...work].map((path) => ({
-    url: `${BASE}${path}`,
+  return indexableRoutes.map((route) => ({
+    url: absoluteUrl(route.path),
     lastModified: new Date(),
-    priority: path === "" ? 1 : 0.7,
+    priority: route.kind === "home" ? 1 : 0.7,
   }));
 }

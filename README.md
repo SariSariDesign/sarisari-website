@@ -41,6 +41,7 @@ npm run dev        # http://localhost:3000
 | Contact API (Say Hello → Attio) | `src/app/api/contact/route.ts` + `src/lib/contact.ts`, `src/lib/attio.ts` |
 | Case studies (template + registry) | `src/content/case-studies/` (see `_template.ts`), rendered by `src/app/work/[slug]/page.tsx` |
 | Shared helpers | `src/lib/` (`metadata.ts` per-page SEO/OG, `links.ts`, `contact.ts`, `attio.ts`) |
+| Search and AI-crawler data | `src/lib/seo/`: `routes.ts` is the one list of indexable pages; the sitemap, canonical tags (`routeMetadata` in `lib/metadata.ts`), JSON-LD (`schema.ts`, rendered by `components/JsonLd.tsx`) and `/llms.txt` (`llms.ts` + `app/llms.txt/route.ts`) are all built from it. A new public page is one entry there plus `<JsonLd path>` in the page; `routes.test.tsx` fails if either is missing |
 | Reusable components | `src/components/` (`Section`, `PageHeader`, `Nav`, `Button`, `Accordion`, `ContactForm`, `FooterCta`, `Wordmark`, `Placeholder`) |
 | Legacy Webflow URL redirects | `next.config.mjs` |
 | Daily Supabase keep-alive (Vercel Cron, 10:17 UTC; one tiny read so the free-tier project doesn't pause) | `vercel.json` (`crons`) + `src/app/api/cron/supabase-keepalive/route.ts`. Stop it by removing the cron entry or disabling it in Vercel → Settings → Cron Jobs |
