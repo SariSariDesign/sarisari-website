@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
+import { routeMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = { title: "Privacy Policy" };
+export const metadata: Metadata = routeMetadata("/privacy");
 
 const EMAIL = "hello@sarisari.design";
 const mail = <a href={`mailto:${EMAIL}`}>{EMAIL}</a>;
@@ -9,6 +10,7 @@ const mail = <a href={`mailto:${EMAIL}`}>{EMAIL}</a>;
 export default function Privacy() {
   return (
     <LegalPage
+      path="/privacy"
       title="Privacy Policy"
       effectiveDate="November 9, 2026"
       intro={

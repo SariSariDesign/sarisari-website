@@ -1,23 +1,21 @@
 import type { Metadata } from "next";
 import { FooterCta } from "@/components/FooterCta";
+import { JsonLd } from "@/components/JsonLd";
 import { Nav } from "@/components/Nav";
 import { PageHeader } from "@/components/PageHeader";
 import { Reveal } from "@/components/Reveal";
 import { RetainerPanel } from "@/components/RetainerPanel";
 import { Section } from "@/components/Section";
 import { retainers } from "@/content/site";
-import { pageMetadata } from "@/lib/metadata";
+import { routeMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Retainers",
-  description: retainers.intro,
-  path: "/services/retainers",
-});
+export const metadata: Metadata = routeMetadata("/services/retainers");
 
 /** Grow vs Scale, one RetainerPanel per tier. */
 export default function RetainersPage() {
   return (
     <>
+      <JsonLd path="/services/retainers" />
       <Nav />
       <main>
         <Section className="bg-neutral-100">

@@ -1,23 +1,21 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/ContactForm";
 import { FooterCta } from "@/components/FooterCta";
+import { JsonLd } from "@/components/JsonLd";
 import { Nav } from "@/components/Nav";
 import { PageHeader } from "@/components/PageHeader";
 import { Section } from "@/components/Section";
 import { SectionHeader } from "@/components/SectionHeader";
 import { BOOKING_URL, contact } from "@/content/site";
-import { pageMetadata } from "@/lib/metadata";
+import { routeMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Contact",
-  description: contact.intro,
-  path: "/contact",
-});
+export const metadata: Metadata = routeMetadata("/contact");
 
 /** Primary: book a call (Calendly inline). Ghost: Say Hello form → Attio. */
 export default function ContactPage() {
   return (
     <>
+      <JsonLd path="/contact" />
       <Nav />
       <main>
         <Section className="bg-neutral-100">
