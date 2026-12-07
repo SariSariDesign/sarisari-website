@@ -698,7 +698,7 @@ export const servicesPage = {
   offers: [
     {
       name: "Retainers",
-      price: "Let's talk",
+      price: "From $8,000/mo",
       body: "An embedded senior product team. Grow while you find fit; Scale when you're ready to move fast.",
       cta: { label: "Compare retainers", href: "/services/retainers" },
     },
@@ -731,11 +731,15 @@ export const retainers = {
   tiers: [
     {
       name: "Grow",
-      price: "Let's talk",
+      price: "$8,000",
       period: "/ month",
       description: "For teams finding fit: one focus area at a time, design-led.", // ⚠️ drafted
       cta: { label: "Book an intro call", href: BOOKING_URL },
-      features: [] as { title: string; body?: string }[],
+      features: [
+        { title: "20 hours of design expertise a month, available for all your needs." },
+        { title: "Weekly design and strategy calls." },
+        { title: "Spans web design, product design, brand and marketing support." },
+      ] as { title: string; body?: string }[],
     },
     { name: "Scale", ...pricing.retainer },
   ],
