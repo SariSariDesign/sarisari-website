@@ -704,7 +704,7 @@ export const servicesPage = {
     },
     {
       name: "Activation Diagnostic",
-      price: "From $1,500",
+      price: "$6,000",
       body: "Find where customers leak, then get the redesigned fix. Start with a free scorecard.",
       cta: { label: "Learn about the diagnostic", href: "/services/activation-diagnostic" },
     },
