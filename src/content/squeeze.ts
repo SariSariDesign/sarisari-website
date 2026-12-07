@@ -155,7 +155,8 @@ export const squeeze = {
         period: "/ month",
         featured: true,
         cta: { label: "Book a call", href: DESIGN_PLUS_BOOKING_URL },
-        features: ["Shipped in 90 days", "One launch, redesign or feature set, start to finish", "Clarity on what to build first, before anything gets built", "We build it, or guide your developers", "3-month minimum"],      },
+        features: ["Shipped in 90 days", "One launch, redesign or feature set, start to finish", "Clarity on what to build first, before anything gets built", "We build it, or guide your developers", "3-month minimum"],
+      },
       {
         id: "offer-design-partner",
         name: "The Design Partner",

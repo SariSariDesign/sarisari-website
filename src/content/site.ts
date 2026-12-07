@@ -581,7 +581,7 @@ export const faq = {
     },
     {
       q: "What if it isn't working?",
-      a: `On Design Partner, give ${terms.noticePeriod} notice and stop paying, with no wind-down fees or penalties. Design+ has a 3-month minimum.We'd rather part cleanly than hold a client who isn't getting value.`,
+      a: `On Design Partner, give ${terms.noticePeriod} notice and stop paying, with no wind-down fees or penalties. Design+ has a 3-month minimum. We'd rather part cleanly than hold a client who isn't getting value.`,
     },
     {
       q: "Can we pause our partnership?",
