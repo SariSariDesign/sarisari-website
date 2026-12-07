@@ -61,29 +61,12 @@ export default function Terms() {
           ),
         },
         {
-          heading: "Design+ money-back guarantee",
-          body: (
-            <ul>
-              <li>The guarantee applies to Month 1 of Design+ only.</li>
-              <li>
-                If you&rsquo;re not satisfied by the end of Month 1, tell us before Month 1 ends. Sari Sari
-                Design LLC refunds your Month 1 payment in full and the engagement ends. Neither side owes the
-                other anything further.
-              </li>
-              <li>
-                All Month 1 work stays with Sari Sari Design LLC. You may not use it after a refund.
-              </li>
-              <li>The guarantee expires at the end of Month 1. After that, the 3-month minimum applies.</li>
-            </ul>
-          ),
-        },
-        {
           heading: "Ownership of work",
           body: (
             <ul>
               <li>You own the design files, code and research we make for you once each invoice is paid.</li>
               <li>
-                Sari Sari Design LLC owns all unpaid or refunded work. You may not use it.
+                Sari Sari Design LLC owns all unpaid work. You may not use it.
               </li>
               <li>
                 We may show completed, paid work in our portfolio and case studies unless your signed agreement
