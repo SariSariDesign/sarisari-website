@@ -95,8 +95,14 @@ export type OfferNode = {
   };
 };
 
-/** A "From $X" price: only the lower bound is known. */
-export type AggregateOfferNode = { "@type": "AggregateOffer"; lowPrice: number; priceCurrency: "USD"; url: string };
+/** A "From $X" price: only the lower bound is known. A "/mo" suffix adds the monthly unit. */
+export type AggregateOfferNode = {
+  "@type": "AggregateOffer";
+  lowPrice: number;
+  priceCurrency: "USD";
+  url: string;
+  priceSpecification?: OfferNode["priceSpecification"];
+};
 
 export type ServiceNode = {
   "@type": "Service";
@@ -165,17 +171,27 @@ function compact<T extends object>(node: T): T {
   return Object.fromEntries(Object.entries(node).filter(([, v]) => v !== undefined)) as T;
 }
 
-export type ParsedPrice = { amount: number; from: boolean };
+export type ParsedPrice = { amount: number; from: boolean; monthly: boolean };
 
 /**
  * Reads a displayed price: "$1,500" → 1500, "From $1,500" or "$8,000+" → 1500/8000 as a
- * lower bound. Anything else ("Let's talk", "⚠️ $X,000") is not a price → null.
+ * lower bound. A "/mo" or "/ month" suffix ("From $8,000/mo", "$8,000 / month") marks the
+ * figure as monthly. Anything else ("Let's talk", "⚠️ $X,000") is not a price → null.
  */
 export function parsePrice(display: string): ParsedPrice | null {
-  const m = /^(From )?\$(\d{1,3}(?:,\d{3})*)(\+)?$/.exec(display.trim());
+  const m = /^(From )?\$(\d{1,3}(?:,\d{3})*)(\+)?(\s*\/\s*(?:mo|month))?$/i.exec(display.trim());
   if (!m) return null;
-  return { amount: Number(m[2].replaceAll(",", "")), from: Boolean(m[1] || m[3]) };
+  return { amount: Number(m[2].replaceAll(",", "")), from: Boolean(m[1] || m[3]), monthly: Boolean(m[4]) };
 }
+
+/** The monthly price specification shared by exact and "From" offers. */
+const monthlySpec = (amount: number): NonNullable<OfferNode["priceSpecification"]> => ({
+  "@type": "UnitPriceSpecification",
+  price: amount,
+  priceCurrency: "USD",
+  unitCode: "MON",
+  unitText: "month",
+});
 
 // ── Site-wide nodes ──────────────────────────────────────────────────────────────────
 
@@ -277,19 +293,14 @@ function exactOffer(item: PricedItem): OfferNode | null {
   const price = parsePrice(item.price);
   if (!price || price.from || isPlaceholder(item.name)) return null;
   const base: OfferNode = { "@type": "Offer", name: item.name, description: text(item.description), url: item.url };
-  if (!item.period) return compact<OfferNode>({ ...base, price: price.amount, priceCurrency: "USD" });
+  if (!item.period) {
+    // The price itself may carry the unit ("$8,000/mo"); otherwise it is a one-off price.
+    if (price.monthly) return compact<OfferNode>({ ...base, priceSpecification: monthlySpec(price.amount) });
+    return compact<OfferNode>({ ...base, price: price.amount, priceCurrency: "USD" });
+  }
   // Only "/ month" is in use; any other period is left out rather than misread as a one-off price.
   if (!/^\/\s*month$/i.test(item.period.trim())) return null;
-  return compact<OfferNode>({
-    ...base,
-    priceSpecification: {
-      "@type": "UnitPriceSpecification",
-      price: price.amount,
-      priceCurrency: "USD",
-      unitCode: "MON",
-      unitText: "month",
-    },
-  });
+  return compact<OfferNode>({ ...base, priceSpecification: monthlySpec(price.amount) });
 }
 
 /** A service page (/services/<x>): the service, plus an Offer per tier whose price is on the page. */
@@ -340,8 +351,14 @@ export function serviceCards(): ServiceNode[] {
         provider: orgRef,
         offers: price
           ? price.from
-            ? { "@type": "AggregateOffer", lowPrice: price.amount, priceCurrency: "USD", url }
-            : [{ "@type": "Offer", name: card.name, url, price: price.amount, priceCurrency: "USD" }]
+            ? compact<AggregateOfferNode>({
+                "@type": "AggregateOffer",
+                lowPrice: price.amount,
+                priceCurrency: "USD",
+                url,
+                priceSpecification: price.monthly ? monthlySpec(price.amount) : undefined,
+              })
+            : [exactOffer({ name: card.name, price: card.price, url }) as OfferNode]
           : undefined,
       }),
     ];

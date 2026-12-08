@@ -69,18 +69,26 @@ const NOT_ON_THE_SITE = [
 
 describe("parsePrice", () => {
   it("reads an exact displayed price", () => {
-    expect(parsePrice("$1,500")).toEqual({ amount: 1500, from: false });
-    expect(parsePrice("$16,000")).toEqual({ amount: 16000, from: false });
-    expect(parsePrice("$0")).toEqual({ amount: 0, from: false });
+    expect(parsePrice("$1,500")).toEqual({ amount: 1500, from: false, monthly: false });
+    expect(parsePrice("$16,000")).toEqual({ amount: 16000, from: false, monthly: false });
+    expect(parsePrice("$0")).toEqual({ amount: 0, from: false, monthly: false });
   });
 
   it("treats 'From $X' and '$X+' as a lower bound", () => {
-    expect(parsePrice("From $1,500")).toEqual({ amount: 1500, from: true });
-    expect(parsePrice("$8,000+")).toEqual({ amount: 8000, from: true });
+    expect(parsePrice("From $1,500")).toEqual({ amount: 1500, from: true, monthly: false });
+    expect(parsePrice("$8,000+")).toEqual({ amount: 8000, from: true, monthly: false });
+  });
+
+  it("reads a '/mo' or '/ month' suffix as a monthly figure, in every wording the site uses", () => {
+    expect(parsePrice("From $8,000/mo")).toEqual({ amount: 8000, from: true, monthly: true }); // /services card
+    expect(parsePrice("$8,000 / month")).toEqual({ amount: 8000, from: false, monthly: true });
+    expect(parsePrice("$8,000/month")).toEqual({ amount: 8000, from: false, monthly: true });
+    expect(parsePrice("$16,000/mo")).toEqual({ amount: 16000, from: false, monthly: true });
+    expect(parsePrice("$8,000+ / mo")).toEqual({ amount: 8000, from: true, monthly: true });
   });
 
   it("returns null for anything that isn't a real figure", () => {
-    for (const s of ["Let's talk", "⚠️ $X,000", "From ⚠️ $X,000/mo", "", "$1,5000", "1500", "$1,500/mo"]) {
+    for (const s of ["Let's talk", "Starting at $8,000", "⚠️ $X,000", "From ⚠️ $X,000/mo", "", "$1,5000", "1500", "$1,500/yr", "$8,000 per month"]) {
       expect(parsePrice(s), s).toBeNull();
     }
   });
@@ -219,6 +227,18 @@ describe("Service + Offer", () => {
     expect(service).not.toHaveProperty("offers");
   });
 
+  it("reads the monthly unit from the price itself when the card has no period", () => {
+    const [offer] = serviceWithOffers(r, [tier({ name: "Grow", price: "$8,000/mo", period: undefined })]).offers as OfferNode[];
+    expect(offer).not.toHaveProperty("price");
+    expect(offer.priceSpecification).toEqual({
+      "@type": "UnitPriceSpecification",
+      price: 8000,
+      priceCurrency: "USD",
+      unitCode: "MON",
+      unitText: "month",
+    });
+  });
+
   it("drops a placeholder description but keeps the offer", () => {
     const [offer] = serviceWithOffers(r, [tier({ description: "⚠️ drafted" })]).offers as OfferNode[];
     expect(offer).not.toHaveProperty("description");
@@ -264,6 +284,19 @@ describe("service pages use the prices their page shows", () => {
       else if (price.from) expect(card.offers).toMatchObject({ "@type": "AggregateOffer", lowPrice: price.amount });
       else expect(card.offers).toMatchObject([{ "@type": "Offer", price: price.amount }]);
     }
+  });
+
+  it("/services: the Retainers card 'From $8,000/mo' is a monthly lower bound in the markup", () => {
+    const shown = servicesPage.offers.find((o) => o.name === "Retainers");
+    expect(shown?.price).toBe("From $8,000/mo"); // the copy the page shows (PR #41)
+    const card = nodesOfType<ServiceNode>("/services", "Service").find((c) => c.name === "Retainers");
+    expect(card?.offers).toEqual({
+      "@type": "AggregateOffer",
+      lowPrice: 8000,
+      priceCurrency: "USD",
+      url: absoluteUrl("/services/retainers"),
+      priceSpecification: { "@type": "UnitPriceSpecification", price: 8000, priceCurrency: "USD", unitCode: "MON", unitText: "month" },
+    });
   });
 });
 
