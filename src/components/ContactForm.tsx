@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import posthog from "posthog-js";
 import { contact } from "@/content/site";
 import { trackLead } from "@/lib/tracking";
 
@@ -45,6 +46,7 @@ export function ContactForm() {
         if (!leadSent.current) {
           leadSent.current = true;
           trackLead("contact_say_hello");
+          posthog.capture("generate_lead", { form_id: "contact_say_hello" });
         }
         setState({ kind: "sent" });
       } else setState({ kind: "error", message: json.error ?? f.fallbackError });
