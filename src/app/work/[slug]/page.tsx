@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Eyebrow } from "@/components/Eyebrow";
 import { FooterCta } from "@/components/FooterCta";
+import { JsonLd } from "@/components/JsonLd";
 import { CropMarks } from "@/components/CropMarks";
 import { Gridlines } from "@/components/Gridlines";
 import { Nav } from "@/components/Nav";
@@ -16,7 +17,7 @@ import {
   getCaseStudy,
   publishedCaseStudies,
 } from "@/content/case-studies";
-import { pageMetadata } from "@/lib/metadata";
+import { routeMetadata } from "@/lib/metadata";
 
 type Params = { slug: string };
 type Page = NonNullable<CaseStudy["page"]>;
@@ -36,10 +37,7 @@ const load = (slug: string) => {
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
-  const study = load(slug);
-  return study?.page
-    ? pageMetadata({ title: study.page.title, description: study.page.intro, path: `/work/${slug}` })
-    : {};
+  return load(slug) ? routeMetadata(`/work/${slug}`) : {};
 }
 
 const slugify = (s: string) =>
@@ -79,6 +77,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
 
   return (
     <>
+      <JsonLd path={`/work/${study.slug}`} />
       <Nav />
       <main className="bg-neutral-100">
         <Overview study={study} page={page} callouts={callouts} />

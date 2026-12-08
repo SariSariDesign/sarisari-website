@@ -1,16 +1,20 @@
 import type { ReactNode } from "react";
 import { FooterCta } from "@/components/FooterCta";
+import { JsonLd } from "@/components/JsonLd";
 import { Nav } from "@/components/Nav";
 
 export type LegalSection = { heading: string; body: ReactNode };
 
 /** Shared layout for /privacy and /terms: title, effective date, then numbered sections. */
 export function LegalPage({
+  path,
   title,
   effectiveDate,
   intro,
   sections,
 }: {
+  /** The page's route in lib/seo/routes.ts (for its structured data). */
+  path: string;
   title: string;
   effectiveDate: string;
   intro: ReactNode;
@@ -18,6 +22,7 @@ export function LegalPage({
 }) {
   return (
     <>
+      <JsonLd path={path} />
       <Nav />
       <main className="measure py-24 [&>*]:max-w-[760px]">
         <h1 className="mb-4 font-brand text-display-m text-neutral-900">{title}</h1>

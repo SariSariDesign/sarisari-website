@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Accordion } from "@/components/Accordion";
 import { FooterCta } from "@/components/FooterCta";
+import { JsonLd } from "@/components/JsonLd";
 import { Nav } from "@/components/Nav";
 import { OfferCards } from "@/components/OfferCards";
 import { PageHeader } from "@/components/PageHeader";
@@ -9,17 +10,14 @@ import { Section } from "@/components/Section";
 import { SectionHeader } from "@/components/SectionHeader";
 import { ServicesList } from "@/components/ServicesList";
 import { services, servicesPage } from "@/content/site";
-import { pageMetadata } from "@/lib/metadata";
+import { routeMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Services",
-  description: servicesPage.intro,
-  path: "/services",
-});
+export const metadata: Metadata = routeMetadata("/services");
 
 export default function ServicesPage() {
   return (
     <>
+      <JsonLd path="/services" />
       <Nav />
       <main>
         <Section className="bg-neutral-100">
