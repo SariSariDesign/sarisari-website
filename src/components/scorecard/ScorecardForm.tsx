@@ -1,6 +1,7 @@
 "use client";
 
 import { cloneElement, isValidElement, useEffect, useId, useRef, useState } from "react";
+import posthog from "posthog-js";
 import { Button } from "@/components/Button";
 import { DIAGNOSTIC_BOOKING_URL, scorecard } from "@/content/site";
 import {
@@ -88,6 +89,11 @@ export function ScorecardForm({
       const data = (await res.json().catch(() => ({}))) as { duplicate?: boolean };
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({ event: "scorecard_submit", ...attribution.current });
+      posthog.capture("scorecard_submit", {
+        ...attribution.current,
+        stage: form.stage,
+        duplicate: data.duplicate === true,
+      });
       setStep(data.duplicate ? "duplicate" : "done");
     } catch {
       setStep("error");

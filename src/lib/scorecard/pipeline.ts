@@ -1,3 +1,4 @@
+import { logToPostHog } from "@/lib/posthog-logger";
 import { analyzeUrl } from "./analyze";
 import { sendScorecardEmail, sendUnreadableEmail } from "./email";
 import { flagScorecardFollowUp } from "./followup";
@@ -131,6 +132,7 @@ export async function runAnalysisAndEmail(
       };
       if (!gen.ok) {
         console.warn(`[scorecard] no report (${gen.reason}): ${lead.email}`);
+        logToPostHog("warn", "scorecard analysis produced no report", { reason: gen.reason });
         await store.insert({
           ...base,
           overallScore: 0,
@@ -180,9 +182,18 @@ export async function runAnalysisAndEmail(
       ]);
     }
     console.log(`[scorecard] delivered to ${lead.email} (${scoreOf(row.result).score}/100) → ${reportUrlFor(row.slug)}`);
+    logToPostHog("info", "scorecard delivered", {
+      score: scoreOf(row.result).score,
+      findings_shown: shown,
+      served_from_cache: row.servedFromCache,
+    });
     return row;
   } catch (err) {
     console.error(`[scorecard] analysis/email failed for ${lead.email}:`, err);
+    logToPostHog("error", "scorecard analysis or email failed", {
+      error_type: err instanceof Error ? err.name : typeof err,
+      report_stored: Boolean(row),
+    });
     if (row && row.status !== "sent") {
       // A report exists but the email failed: flag it so someone sends it by hand.
       await store

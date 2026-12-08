@@ -1,5 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { Anthropic as PostHogAnthropic } from "@posthog/ai/anthropic";
 import { z } from "zod";
+import { getPostHogClient } from "@/lib/posthog-server";
 import { DIMENSIONS, PROFILES, RUBRIC_VERSION } from "./rubric";
 import { RUBRIC_ANCHORS } from "./rubric-anchors.generated";
 import { RATINGS, SEVERITIES } from "./types";
@@ -240,7 +242,15 @@ export function buildDraftFromGenerator(
 export async function analyzeUrl(lead: { company: string; url: string }): Promise<GeneratedPreview> {
   if (!process.env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not set");
   const { markdown, screenshotUrl } = await scrape(lead.url);
-  const client = new Anthropic();
+  const posthog = getPostHogClient();
+  // PostHog AI Observability: the wrapper extends the Anthropic client, so the call is unchanged.
+  // One analysis is one turn: one trace id, and one session id for the one-shot conversation.
+  // Visitors are anonymous (no user id), so no posthogDistinctId is sent.
+  const traceId = crypto.randomUUID();
+  const client: Anthropic = posthog ? new PostHogAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY!, posthog }) : new Anthropic();
+  const observability = posthog
+    ? { posthogTraceId: traceId, posthogProperties: { $ai_session_id: `scorecard-${traceId}` } }
+    : {};
   const content: Anthropic.ContentBlockParam[] = [];
   if (screenshotUrl) content.push({ type: "image", source: { type: "url", url: screenshotUrl } });
   content.push({
@@ -249,15 +259,22 @@ export async function analyzeUrl(lead: { company: string; url: string }): Promis
   });
 
   // Adaptive thinking shares max_tokens with the output; stream to avoid SDK timeouts.
-  const stream = client.messages.stream({
-    model: MODEL,
-    max_tokens: 48_000,
-    thinking: { type: "adaptive" },
-    output_config: { effort: "medium", format: { type: "json_schema", schema: JSON_SCHEMA } },
-    system: SYSTEM_PROMPT,
-    messages: [{ role: "user", content }],
-  } as unknown as Anthropic.MessageStreamParams);
-  const response = await stream.finalMessage();
+  let response;
+  try {
+    const stream = client.messages.stream({
+      model: MODEL,
+      max_tokens: 48_000,
+      thinking: { type: "adaptive" },
+      output_config: { effort: "medium", format: { type: "json_schema", schema: JSON_SCHEMA } },
+      system: SYSTEM_PROMPT,
+      messages: [{ role: "user", content }],
+      ...observability,
+    } as unknown as Anthropic.MessageStreamParams);
+    response = await stream.finalMessage();
+  } finally {
+    // Runs inside after(), torn down per invocation: send now, bounded and never failing the analysis.
+    if (posthog) await posthog.flush().catch(() => {});
+  }
   if (response.stop_reason === "max_tokens") console.warn("[scorecard] hit max_tokens; output may be truncated");
   const textBlock = response.content.find((b) => b.type === "text");
   if (!textBlock || textBlock.type !== "text") throw new Error("Claude returned no text output for the scorecard");

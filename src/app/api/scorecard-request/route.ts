@@ -1,5 +1,6 @@
 import { NextResponse, after } from "next/server";
 import { runAnalysisAndEmail } from "@/lib/scorecard/pipeline";
+import { flushPostHogLogs, logToPostHog } from "@/lib/posthog-logger";
 import { companyDomainFor } from "./personal-domains";
 
 /**
@@ -104,8 +105,21 @@ export async function POST(req: Request) {
   // are captured but not re-analyzed. after() runs within this invocation's
   // lifetime (see maxDuration); it no-ops until the FireCrawl/Anthropic/Resend
   // keys are configured. For higher durability, swap for a queue (Upstash QStash).
+  logToPostHog("info", "scorecard request accepted", {
+    duplicate,
+    crm_captured: Boolean(captured.personId),
+    stage,
+  });
   if (!duplicate) {
-    after(() => runAnalysisAndEmail({ ...lead, attioPersonId: captured.personId, emailRejected: captured.emailRejected }));
+    after(async () => {
+      try {
+        await runAnalysisAndEmail({ ...lead, attioPersonId: captured.personId, emailRejected: captured.emailRejected });
+      } finally {
+        await flushPostHogLogs();
+      }
+    });
+  } else {
+    after(() => flushPostHogLogs());
   }
 
   return NextResponse.json({ ok: true, duplicate });
