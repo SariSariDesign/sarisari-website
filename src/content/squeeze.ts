@@ -22,10 +22,10 @@ export const squeeze = {
   },
   hero: {
     // First line renders in the italic serif, second in the sans.
-    lead: "The design team",
+    lead: "A product design studio",
     rest: "that turns signups into regulars",
     subhead:
-      "We find where your users drop off, design the fix and ship it, so the ones you worked hard to get stick around.",
+      "You worked hard to get users. Give them a reason to stay. We help you find where they drop off and redesign what’s getting in their way.",
     cta: { label: "Book a call", href: BOOKING_URL },
     secondary: { label: "Pricing", href: "#pricing" },
   },
