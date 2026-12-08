@@ -42,6 +42,8 @@ test.describe("/work", () => {
 test.describe("/services", () => {
   test("overview links to both offer pages", async ({ page }) => {
     await page.goto("/services");
+    await expect(page.getByText("$6,000", { exact: true })).toBeVisible();
+    await expect(page.getByText("From $8,000/mo", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: /compare retainers/i })).toHaveAttribute("href", "/services/retainers");
     await expect(page.getByRole("link", { name: /learn about the diagnostic/i })).toHaveAttribute(
       "href",
@@ -53,7 +55,19 @@ test.describe("/services", () => {
   test("retainers shows Grow and Scale", async ({ page }) => {
     await page.goto("/services/retainers");
     await expect(page.getByText("Grow", { exact: true })).toBeVisible();
-    await expect(page.getByText("$16,000")).toBeVisible();
+    const grow = page.locator("div.grid").filter({ has: page.getByText("Grow", { exact: true }) });
+    const scale = page.locator("#offer-scale");
+    await expect(grow.getByText("$8,000", { exact: true })).toBeVisible();
+    await expect(grow.getByText("/ month", { exact: true })).toBeVisible();
+    await expect(scale.getByText("$16,000", { exact: true })).toBeVisible();
+    await expect(scale.getByText("/ month", { exact: true })).toBeVisible();
+    for (const title of [
+      "20 hours of design expertise a month, available for all your needs.",
+      "Weekly design and strategy calls.",
+      "Spans web design, product design, brand and marketing support.",
+    ]) {
+      await expect(grow.getByText(title, { exact: true })).toBeVisible();
+    }
     await expectNoSeriousA11yViolations(page);
   });
 

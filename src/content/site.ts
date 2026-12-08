@@ -434,8 +434,7 @@ export const homePricing = {
     name: "Design+",
     price: "$8,000+",
     period: "/ month",
-    summary: "A senior team that designs and ships one defined project, with a money back guarantee.*",
-    footnote: { text: "*Not happy by the end of Month 1? We refund Month 1 in full.", linkLabel: "See Terms", href: "/terms" },
+    summary: "A senior team that designs and ships one defined project.",
     // ⚠️ Drafted for the 90-day project; the old list was retainer terms (cancel anytime, open roadmap).
     features: [
       { title: "One defined project.", body: "A launch, a redesign or a new feature set, scoped up front." },
@@ -582,7 +581,7 @@ export const faq = {
     },
     {
       q: "What if it isn't working?",
-      a: `On Design Partner, give ${terms.noticePeriod} notice and stop paying, with no wind-down fees or penalties. Design+ has a 3-month minimum, and if you're not happy by the end of Month 1, we refund Month 1 in full. We'd rather part cleanly than hold a client who isn't getting value.`,
+      a: `On Design Partner, give ${terms.noticePeriod} notice and stop paying, with no wind-down fees or penalties. Design+ has a 3-month minimum. We'd rather part cleanly than hold a client who isn't getting value.`,
     },
     {
       q: "Can we pause our partnership?",
@@ -699,13 +698,13 @@ export const servicesPage = {
   offers: [
     {
       name: "Retainers",
-      price: "From ⚠️ $X,000/mo", // ⚠️ set once Grow is priced
+      price: "From $8,000/mo",
       body: "An embedded senior product team. Grow while you find fit; Scale when you're ready to move fast.",
       cta: { label: "Compare retainers", href: "/services/retainers" },
     },
     {
       name: "Activation Diagnostic",
-      price: "From $1,500",
+      price: "$6,000",
       body: "Find where customers leak, then get the redesigned fix. Start with a free scorecard.",
       cta: { label: "Learn about the diagnostic", href: "/services/activation-diagnostic" },
     },
@@ -732,14 +731,14 @@ export const retainers = {
   tiers: [
     {
       name: "Grow",
-      price: "⚠️ $X,000", // ⚠️ price pending
+      price: "$8,000",
       period: "/ month",
-      description: "⚠️ For teams finding fit: one focus area at a time, design-led.", // ⚠️ drafted
+      description: "For teams finding fit: one focus area at a time, design-led.", // ⚠️ drafted
       cta: { label: "Book an intro call", href: BOOKING_URL },
       features: [
-        { title: "⚠️ Feature one" },
-        { title: "⚠️ Feature two" },
-        { title: "⚠️ Feature three" },
+        { title: "20 hours of design expertise a month, available for all your needs." },
+        { title: "Weekly design and strategy calls." },
+        { title: "Spans web design, product design, brand and marketing support." },
       ] as { title: string; body?: string }[],
     },
     { name: "Scale", ...pricing.retainer },

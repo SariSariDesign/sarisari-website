@@ -112,12 +112,6 @@ export const squeeze = {
         title: "Built on what your users actually do",
         body: "We test with the people you're trying to keep, so every fix is backed by evidence instead of guesses.",
       },
-      {
-        icon: "shield-check",
-        label: "Bold",
-        title: "We put our fee on the line",
-        body: "Not happy after Month 1 of Design+? We refund it in full and you walk away.",
-      },
     ],
   },
   versus: {
@@ -162,7 +156,6 @@ export const squeeze = {
         featured: true,
         cta: { label: "Book a call", href: DESIGN_PLUS_BOOKING_URL },
         features: ["Shipped in 90 days", "One launch, redesign or feature set, start to finish", "Clarity on what to build first, before anything gets built", "We build it, or guide your developers", "3-month minimum"],
-        note: "Not happy after Month 1? We refund it in full.",
       },
       {
         id: "offer-design-partner",
