@@ -91,7 +91,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         {children}
         {/* Adds the visitor's campaign tags to Calendly links when they are used. Renders nothing. */}
-        <BookingAttribution />
+        <BookingAttribution paths={RECORDABLE_PATHS} />
         {/* Records the pages and tracked clicks of this tab's visit (lib/journey). Renders nothing. */}
         <JourneyRecorder paths={RECORDABLE_PATHS} />
         {/* Local dev: DevTools. Vercel previews: Agentation via AnnotateGate. Production: only with ?annotate (per tab). */}

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { attributedBookingUrl, captureFirstTouch, clearFirstTouch, isBookingUrl } from "@/lib/attribution";
+import { setRecordablePaths } from "@/lib/recordable-paths";
 import { onOptOut } from "@/lib/tracking";
 
 /** A left click (and Enter), a middle click, and the right-click menu's "open in new tab". */
@@ -32,7 +33,8 @@ function setHref(link: HTMLAnchorElement, plain: string, next: string) {
 
 /**
  * Adds the visitor's campaign tags to a Calendly link at the moment it is used, for every
- * booking link on the site. Mounted once in the root layout. Renders nothing.
+ * booking link on the site. Mounted once in the root layout, which passes the page
+ * allowlist (lib/journey-paths `RECORDABLE_PATHS`) as `paths`. Renders nothing.
  *
  * It listens on `window` in the bubble phase, so it runs after Google Tag Manager's own click
  * listeners on `document`: on the first click analytics sees the plain link, and the browser
@@ -40,10 +42,16 @@ function setHref(link: HTMLAnchorElement, plain: string, next: string) {
  * click on the same link reports the tagged URL. Untagged and opted-out visitors get exactly
  * the link in the page's HTML.
  */
-export function BookingAttribution() {
+export function BookingAttribution({ paths }: { paths: readonly string[] }) {
+  // Remember how the visit started (the landing URL's tags, the landing page, the referring
+  // site) before in-site navigation drops them. The allowlist goes in first: the landing page
+  // is only kept if it is on it.
   useEffect(() => {
-    captureFirstTouch(); // Remember the landing URL's tags before in-site navigation drops them.
+    setRecordablePaths(paths);
+    captureFirstTouch();
+  }, [paths]);
 
+  useEffect(() => {
     const tag = (e: Event) => {
       const link = e.target instanceof Element ? e.target.closest("a[href]") : null;
       if (!(link instanceof HTMLAnchorElement)) return;

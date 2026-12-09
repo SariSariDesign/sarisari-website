@@ -9,11 +9,20 @@
  * - Clicks: the element's `data-track` label only (e.g. "hero_book_call"). Never link text,
  *   an href or an input value.
  * - The last 25 events, in sessionStorage: this tab only, gone when the tab closes.
+ * - Where the visit started (landing pathname, referring site: lib/attribution) is added
+ *   when the journey is sent. It is held in memory only and is never written to sessionStorage.
  *
  * A visitor who used "Your privacy choices" has nothing recorded, and what was recorded
  * before they chose is deleted on the spot.
  */
 
+import { type FirstTouchContext, firstTouchContext } from "@/lib/attribution";
+import {
+  hasRecordablePaths,
+  isRecordablePath,
+  resetRecordablePathsForTests,
+  setRecordablePaths as setPaths,
+} from "@/lib/recordable-paths";
 import { hasOptedOut, onOptOut } from "@/lib/tracking";
 
 /** sessionStorage key. Value: `{ v: JOURNEY_VERSION, events: JourneyEvent[] }`. */
@@ -36,29 +45,24 @@ export type JourneyPayload = {
   pages: { p: string; at: number }[];
   /** How many times each tracked label was clicked. */
   clicks: Record<string, number>;
+  /**
+   * Where the visit started: landing pathname and referring site (lib/attribution). Added
+   * from memory when the payload is built. It is never part of what sessionStorage holds, so
+   * it does not outlive the page. Left out when there is none.
+   */
+  first?: FirstTouchContext;
 };
 
 // ---- What may be recorded ----
 
 /**
- * The page allowlist, or `null` until JourneyRecorder hands it over. The list itself lives
- * in lib/journey-paths, which the browser must not import (it would pull every page's copy
- * and case study into every page's JavaScript), so the root layout passes it down as a prop.
- * Until it arrives nothing is recorded or read.
+ * Tell the recorder which pathnames it may record (lib/journey-paths `RECORDABLE_PATHS`,
+ * handed down by the root layout; see lib/recordable-paths). Until the list arrives nothing
+ * is recorded or read.
  */
-let recordable: ReadonlySet<string> | null = null;
-
-/** Tell the recorder which pathnames it may record (lib/journey-paths `RECORDABLE_PATHS`). */
 export function setRecordablePaths(paths: readonly string[]): void {
-  const known = recordable;
-  if (known && known.size === new Set(paths).size && paths.every((path) => known.has(path))) return;
-  recordable = new Set(paths);
-  memory = null; // Re-read storage against the new list.
+  if (setPaths(paths)) memory = null; // Re-read storage against the new list.
 }
-
-/** True only for an exact pathname on the allowlist. */
-const isRecordablePath = (pathname: unknown): pathname is string =>
-  typeof pathname === "string" && recordable !== null && recordable.has(pathname);
 
 /** True for a well-formed `data-track` label: lowercase letters, digits and underscores, 1–64 long. */
 export const isTrackLabel = (label: unknown): label is string => typeof label === "string" && TRACK_LABEL.test(label);
@@ -125,7 +129,7 @@ function current(): JourneyEvent[] | null {
     clear();
     return null;
   }
-  if (!recordable) return null;
+  if (!hasRecordablePaths()) return null;
   memory ??= loadStored();
   return memory;
 }
@@ -167,18 +171,23 @@ export function readJourney(): JourneyEvent[] {
   return [...(current() ?? [])];
 }
 
-/** The journey in the shape forms send: pages in order, clicks counted per label. `null` when opted out or empty. */
+/**
+ * The journey in the shape forms send: pages in order, clicks counted per label, and where
+ * the visit started. `null` when opted out, or when there is nothing at all to send.
+ */
 export function serializeJourney(): JourneyPayload | null {
   if (hasOptedOut()) return null;
   const events = readJourney();
-  if (events.length === 0) return null;
+  const first = firstTouchContext(); // A copy, from memory. Itself empty for an opted-out visitor.
+  const hasFirst = Object.keys(first).length > 0;
+  if (events.length === 0 && !hasFirst) return null;
   const pages: JourneyPayload["pages"] = [];
   const counts = new Map<string, number>(); // A Map, so a label like "constructor" is just a key.
   for (const e of events) {
     if (e.t === "page") pages.push({ p: e.p, at: e.at });
     else counts.set(e.l, (counts.get(e.l) ?? 0) + 1);
   }
-  return { v: JOURNEY_VERSION, pages, clicks: Object.fromEntries(counts) };
+  return { v: JOURNEY_VERSION, pages, clicks: Object.fromEntries(counts), ...(hasFirst ? { first } : {}) };
 }
 
 /**
@@ -194,5 +203,5 @@ export function resetJourneyForTests() {
   unsubscribe?.();
   unsubscribe = null;
   memory = null;
-  recordable = null;
+  resetRecordablePathsForTests();
 }

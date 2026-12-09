@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { captureFirstTouch, resetAttributionForTests } from "@/lib/attribution";
 import { OFFER_SLUGS } from "@/lib/booking";
 import { indexableRoutes } from "@/lib/seo/routes";
 import { PRIVACY_CHOICE_KEY, optOutOfTracking, resetConsentForTests } from "@/lib/tracking";
@@ -27,6 +28,7 @@ beforeEach(() => {
   sessionStorage.clear();
   resetConsentForTests();
   resetJourneyForTests();
+  resetAttributionForTests();
   setRecordablePaths(RECORDABLE_PATHS); // what JourneyRecorder does on mount
   (window as unknown as { dataLayer?: unknown[] }).dataLayer = [];
 });
@@ -375,5 +377,104 @@ describe("serializeJourney", () => {
     optOutOfTracking();
     sessionStorage.setItem(JOURNEY_KEY, raw); // e.g. written back by another script
     expect(serializeJourney()).toBeNull();
+  });
+});
+
+describe("first-touch context in the journey", () => {
+  const land = (path: string, referrer: string) => {
+    window.history.replaceState(null, "", path);
+    captureFirstTouch({ referrer });
+  };
+  afterEach(() => window.history.replaceState(null, "", "/"));
+
+  it("is sent with the journey: landing pathname and referrer origin and category only", () => {
+    land("/start?utm_source=linkedin&email=a%40b.com", "https://www.linkedin.com/feed/update/1?trk=secret");
+    recordPage("/start");
+    recordPage("/work");
+    const payload = serializeJourney()!;
+    expect(payload.first).toEqual({
+      landing: "/start",
+      referrer: { origin: "https://www.linkedin.com", category: "social" },
+    });
+    expect(payload.pages.map((page) => page.p)).toEqual(["/start", "/work"]);
+    const text = JSON.stringify(payload);
+    for (const leak of ["utm_source", "email", "a%40b.com", "feed", "trk", "secret"]) expect(text).not.toContain(leak);
+  });
+
+  it("is left out when there is none", () => {
+    recordPage("/");
+    expect(serializeJourney()).toEqual({ v: 1, pages: [{ p: "/", at: expect.any(Number) }], clicks: {} });
+    expect("first" in serializeJourney()!).toBe(false);
+  });
+
+  it("is sent even when no page or click was recorded yet", () => {
+    land("/contact", "https://www.google.com/search?q=x");
+    expect(serializeJourney()).toEqual({
+      v: 1,
+      pages: [],
+      clicks: {},
+      first: { landing: "/contact", referrer: { origin: "https://www.google.com", category: "search" } },
+    });
+  });
+
+  it("is never written to sessionStorage with the events", () => {
+    land("/start", "https://www.linkedin.com/feed");
+    recordPage("/start");
+    recordClick("hero_book_call");
+    recordPage("/work");
+    serializeJourney();
+    expect(Object.keys(stored()).sort()).toEqual(["events", "v"]);
+    for (const event of stored().events) expect(Object.keys(event).sort()).toEqual(event.t === "page" ? ["at", "p", "t"] : ["at", "l", "t"]);
+    const everything = JSON.stringify({ ...sessionStorage }) + JSON.stringify({ ...localStorage }) + document.cookie;
+    for (const leak of ["linkedin", "referrer", "landing", "first", "social"]) expect(everything).not.toContain(leak);
+    expect(sessionStorage.length).toBe(1); // the events buffer, nothing else
+    expect(localStorage.length).toBe(0);
+  });
+
+  it("is not read back from sessionStorage: a stored context is ignored", () => {
+    sessionStorage.setItem(
+      JOURNEY_KEY,
+      JSON.stringify({
+        v: 1,
+        events: [{ t: "page", p: "/", at: 1 }],
+        first: { landing: "/s/abc123", referrer: { origin: "https://evil.example.org", category: "ai" } },
+      }),
+    );
+    expect(serializeJourney()).toEqual({ v: 1, pages: [{ p: "/", at: 1 }], clicks: {} });
+    recordPage("/work");
+    expect(Object.keys(stored()).sort()).toEqual(["events", "v"]);
+    expect(sessionStorage.getItem(JOURNEY_KEY)).not.toContain("abc123");
+  });
+
+  it("does not survive a reload, while the stored events do", () => {
+    land("/start", "https://www.linkedin.com/feed");
+    recordPage("/start");
+    resetJourneyForTests(); // a reload starts a fresh JS context; sessionStorage remains
+    resetAttributionForTests();
+    setRecordablePaths(RECORDABLE_PATHS);
+    captureFirstTouch({ referrer: "https://www.linkedin.com/feed", navigationType: "reload" });
+    expect(serializeJourney()).toEqual({ v: 1, pages: [{ p: "/start", at: expect.any(Number) }], clicks: {} });
+  });
+
+  it("goes with everything else the moment the visitor opts out", () => {
+    land("/start", "https://www.linkedin.com/feed");
+    recordPage("/start");
+    expect(serializeJourney()?.first).toBeDefined();
+    optOutOfTracking();
+    expect(serializeJourney()).toBeNull();
+    localStorage.clear();
+    resetConsentForTests(); // look behind the opt-out: nothing is left to serialize
+    expect(serializeJourney()).toBeNull();
+  });
+
+  it("hands out a copy: changing the payload doesn't change what is remembered", () => {
+    land("/start", "https://www.linkedin.com/feed");
+    const payload = serializeJourney()!;
+    payload.first!.landing = "/s/tampered";
+    payload.first!.referrer!.origin = "https://evil.example.org";
+    expect(serializeJourney()!.first).toEqual({
+      landing: "/start",
+      referrer: { origin: "https://www.linkedin.com", category: "social" },
+    });
   });
 });

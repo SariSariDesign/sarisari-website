@@ -1,11 +1,13 @@
 import { fireEvent, render } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { firstTouchUtm, resetAttributionForTests } from "@/lib/attribution";
+import { firstTouchContext, firstTouchUtm, resetAttributionForTests } from "@/lib/attribution";
+import { resetRecordablePathsForTests } from "@/lib/recordable-paths";
 import { PRIVACY_CHOICE_KEY, optOutOfTracking, resetConsentForTests } from "@/lib/tracking";
 import { BookingAttribution } from "./BookingAttribution";
 
 const CALL = "https://calendly.com/sarisari/30min";
+const PATHS = ["/", "/start", "/work"]; // the layout's page allowlist
 const visit = (path: string) => window.history.replaceState(null, "", path);
 // jsdom can't follow links; cancelling the click keeps it from trying.
 const stay = (e: Event) => e.preventDefault();
@@ -22,7 +24,7 @@ function page() {
       <a data-testid="work" href="/work">
         Work
       </a>
-      <BookingAttribution />
+      <BookingAttribution paths={PATHS} />
     </StrictMode>,
   );
 }
@@ -33,6 +35,7 @@ beforeEach(() => {
   localStorage.clear();
   resetConsentForTests();
   resetAttributionForTests();
+  resetRecordablePathsForTests();
   (window as unknown as { dataLayer?: unknown[] }).dataLayer = [];
   visit("/");
   document.addEventListener("click", stay);
@@ -124,6 +127,29 @@ describe("BookingAttribution", () => {
     resetConsentForTests(); // look behind the opt-out: the tags are gone from memory
     visit("/work");
     expect(firstTouchUtm()).toEqual({});
+  });
+
+  it("remembers the landing page on mount, using the layout's allowlist, through in-site navigation", () => {
+    visit("/start?utm_source=google&email=a%40b.com");
+    page();
+    visit("/work");
+    expect(firstTouchContext()).toEqual({ landing: "/start" });
+  });
+
+  it("remembers no landing page for a page off the allowlist", () => {
+    visit("/s/abc123");
+    page();
+    expect(firstTouchContext()).toEqual({});
+  });
+
+  it("forgets the landing page when the visitor opts out", () => {
+    visit("/start");
+    page();
+    optOutOfTracking();
+    expect(firstTouchContext()).toEqual({});
+    localStorage.clear();
+    resetConsentForTests(); // look behind the opt-out
+    expect(firstTouchContext()).toEqual({});
   });
 
   it("follows the page when a tagged link is re-rendered to point at another booking", () => {
