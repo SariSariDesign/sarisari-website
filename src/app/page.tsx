@@ -265,7 +265,7 @@ function Faq() {
                 {faq.intro.after}
               </p>
               <div>
-                <Button href={faq.cta.href} external track={ctaTrack("faq", faq.cta.href)}>
+                <Button href={faq.cta.href} external={isExternal(faq.cta.href)} track={ctaTrack("faq", faq.cta.href)}>
                   {faq.cta.label}
                 </Button>
               </div>

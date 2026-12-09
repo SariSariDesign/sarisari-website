@@ -3,7 +3,8 @@
 import { cloneElement, isValidElement, useEffect, useId, useRef, useState } from "react";
 import posthog from "posthog-js";
 import { Button } from "@/components/Button";
-import { DIAGNOSTIC_BOOKING_URL, scorecard } from "@/content/site";
+import { scorecard } from "@/content/site";
+import { ctaTrack } from "@/lib/tracking";
 import {
   EMPTY_FORM,
   validateScorecardForm,
@@ -13,6 +14,9 @@ import {
 import { ScorecardCover } from "./ScorecardCover";
 
 type Step = "form" | "submitting" | "done" | "duplicate" | "error";
+
+/** The on-site booking page, set to the Diagnostic's calendar. */
+const DIAGNOSTIC_INTRO_URL = "/intro?offer=the-diagnostic";
 
 // www's Button is link-only, so the submit and retry actions are native buttons
 // sharing the primary pill styling.
@@ -309,7 +313,13 @@ function ConfirmationScreen({
         <span className="ds-label text-label text-neutral-700">
           {confirmation.bookPrompt}
         </span>
-        <Button href={DIAGNOSTIC_BOOKING_URL} external variant="secondary" size="medium" className="rounded-full">
+        <Button
+          href={DIAGNOSTIC_INTRO_URL}
+          variant="secondary"
+          size="medium"
+          className="rounded-full"
+          track={ctaTrack("scorecard_confirmation", DIAGNOSTIC_INTRO_URL)}
+        >
           {scorecard.bookLabel}
         </Button>
       </div>

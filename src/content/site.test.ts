@@ -1,5 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { BOOKING_URL, diagnostic, faq, nav, pricing, retainers, servicesPage } from "./site";
+import { lendzi } from "./case-studies/lendzi";
+import {
+  AUDIT_BOOKING_URL,
+  BOOKING_URL,
+  DESIGN_PARTNER_BOOKING_URL,
+  DESIGN_PLUS_BOOKING_URL,
+  DIAGNOSTIC_BOOKING_URL,
+  contact,
+  diagnostic,
+  faq,
+  footerCta,
+  hero,
+  homePricing,
+  nav,
+  pricing,
+  retainers,
+  servicesPage,
+} from "./site";
 import { squeeze } from "./squeeze";
 
 describe("nav", () => {
@@ -11,7 +28,65 @@ describe("nav", () => {
       ["About", "/#about"],
       ["FAQ", "/#faq"],
     ]);
-    expect(nav.cta.href).toBe(BOOKING_URL);
+    expect(nav.cta.href).toBe("/intro");
+  });
+});
+
+/** Every `href` anywhere inside a piece of content. */
+function hrefs(value: unknown): string[] {
+  if (Array.isArray(value)) return value.flatMap(hrefs);
+  if (typeof value !== "object" || value === null) return [];
+  return Object.entries(value).flatMap(([key, v]) => (key === "href" && typeof v === "string" ? [v] : hrefs(v)));
+}
+
+describe("general 'book a call' buttons go to the on-site /intro page", () => {
+  it.each([
+    ["nav", nav],
+    ["hero.ctas", hero.ctas],
+    ["footerCta", footerCta],
+    ["pricing", pricing],
+    ["faq", faq],
+    ["servicesPage", servicesPage],
+    ["retainers", retainers],
+  ] as const)("%s no longer links straight to the 30-minute Calendly page", (_name, content) => {
+    expect(hrefs(content)).not.toContain(BOOKING_URL);
+  });
+
+  it("points each of them at /intro", () => {
+    expect(nav.cta.href).toBe("/intro");
+    expect(hero.ctas[0].href).toBe("/intro");
+    expect(footerCta.cta.href).toBe("/intro");
+    expect(pricing.retainer.cta.href).toBe("/intro");
+    expect(pricing.offers.find((o) => o.name === "Build")?.cta.href).toBe("/intro");
+    expect(faq.cta.href).toBe("/intro");
+    expect(retainers.tiers.map((t) => t.cta.href)).toEqual(["/intro", "/intro"]);
+    expect(lendzi.page?.cta?.primary.href).toBe("/intro");
+  });
+
+  it("keeps each offer card on its own Calendly link", () => {
+    expect(homePricing.scale.cta.href).toBe(DESIGN_PLUS_BOOKING_URL);
+    expect(homePricing.offers.map((o) => o.cta.href)).toEqual([
+      AUDIT_BOOKING_URL,
+      DIAGNOSTIC_BOOKING_URL,
+      DESIGN_PARTNER_BOOKING_URL,
+    ]);
+  });
+
+  it("leaves the /start ads page on its direct Calendly links", () => {
+    expect(BOOKING_URL).toBe("https://calendly.com/sarisari/30min");
+    expect(squeeze.cta.href).toBe(BOOKING_URL);
+    expect(squeeze.hero.cta.href).toBe(BOOKING_URL);
+    expect(squeeze.pricing.offers.map((o) => o.cta.href)).toEqual([
+      AUDIT_BOOKING_URL,
+      DIAGNOSTIC_BOOKING_URL,
+      DESIGN_PLUS_BOOKING_URL,
+      DESIGN_PARTNER_BOOKING_URL,
+    ]);
+    expect(hrefs(squeeze)).not.toContain("/intro");
+  });
+
+  it("keeps the /contact embed on Calendly until its own rewrite", () => {
+    expect(contact.bookingEmbed).toBe(`${BOOKING_URL}?hide_gdpr_banner=1`);
   });
 });
 

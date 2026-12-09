@@ -34,6 +34,17 @@ describe("ScorecardForm", () => {
     expect(fetchMock.mock.calls[0][0]).toBe("/api/scorecard-request");
   });
 
+  it("sends the confirmation's booking button to the on-site Diagnostic intake, in the same tab", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ ok: true, duplicate: false })));
+    const { container } = render(<ScorecardForm />);
+    await fill();
+    await screen.findByRole("heading", { name: "Your scorecard is on its way." });
+    const book = container.querySelector('a[data-track="scorecard_confirmation_book_diagnostic"]');
+    expect(book).not.toBeNull();
+    expect(book).toHaveAttribute("href", "/intro?offer=the-diagnostic");
+    expect(book).not.toHaveAttribute("target");
+  });
+
   it("shows the duplicate state when the API reports one", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ ok: true, duplicate: true })));
     render(<ScorecardForm />);

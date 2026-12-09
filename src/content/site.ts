@@ -11,7 +11,11 @@ export const AUDIT_BOOKING_URL = "https://calendly.com/sarisari/the-audit";
 export const DIAGNOSTIC_BOOKING_URL = "https://calendly.com/sarisari/sari-sari-activation-sprint-intro-call";
 export const DESIGN_PLUS_BOOKING_URL = "https://calendly.com/sarisari/design-plus";
 export const DESIGN_PARTNER_BOOKING_URL = "https://calendly.com/sarisari/the-design-partner";
-// Every Book a call not tied to an offer uses BOOKING_URL (30 min).
+/**
+ * Every "Book a call" not tied to an offer opens the on-site booking page, which embeds
+ * BOOKING_URL (30 min). The /start ads page and /contact still use BOOKING_URL directly.
+ */
+export const INTRO_URL = "/intro";
 export const DIAGNOSTIC_URL = "https://activation-diagnostic.sarisari.design/";
 /** Free activation scorecard (lead magnet). Standalone page; backend in /api/scorecard-request. */
 export const SCORECARD_URL = "/scorecard-preview";
@@ -36,7 +40,7 @@ export const nav = {
     { label: "About", href: "/#about" },
     { label: "FAQ", href: "/#faq" },
   ],
-  cta: { label: "Book a call", href: BOOKING_URL },
+  cta: { label: "Book a call", href: INTRO_URL },
 };
 
 /**
@@ -50,7 +54,7 @@ export const hero = {
   subhead:
     "Sari Sari is a senior-led design and development studio helping founders launch, fix and grow products people trust.",
   ctas: [
-    { label: "Book a call", href: BOOKING_URL, variant: "primary" as const },
+    { label: "Book a call", href: INTRO_URL, variant: "primary" as const },
     { label: "Get free Scorecard", href: SCORECARD_URL, variant: "secondary" as const },
   ],
   marquee: {
@@ -499,7 +503,7 @@ export const pricing = {
     period: "/ month",
     description:
       "Product design expertise focused on getting you more customers that stay longer. Priced so you can move quickly. No long-term contracts.",
-    cta: { label: "Book an intro call", href: BOOKING_URL },
+    cta: { label: "Book an intro call", href: INTRO_URL },
     // `body` is optional: some features are a single line.
     features: [
       {
@@ -540,7 +544,7 @@ export const pricing = {
       name: "Build",
       price: "Let's talk",
       body: "Looking for something more? Got something big in the works?",
-      cta: { label: "Book a call", href: BOOKING_URL },
+      cta: { label: "Book a call", href: INTRO_URL },
     },
   ],
 };
@@ -549,7 +553,7 @@ export const faq = {
   eyebrow: "",
   headline: "Questions?",
   intro: { before: "Can't find your answer? Book a call or email us at ", email: "hello@sarisari.design", after: " to learn more." },
-  cta: { label: "Book a call", href: BOOKING_URL },
+  cta: { label: "Book a call", href: INTRO_URL },
   items: [
     {
       q: "How soon can you start?",
@@ -602,7 +606,7 @@ export const footerCta = {
   headline: "Tell us what you're building, or where it's stuck.",
   subhead:
     "Thirty minutes. We'll tell you what we'd change first, and whether we're the right team to do it.",
-  cta: { label: "Book a call", href: BOOKING_URL },
+  cta: { label: "Book a call", href: INTRO_URL },
   secondary: { label: "Get free Scorecard", href: SCORECARD_URL },
 };
 
@@ -734,7 +738,7 @@ export const retainers = {
       price: "$8,000",
       period: "/ month",
       description: "For teams finding fit: one focus area at a time, design-led.", // ⚠️ drafted
-      cta: { label: "Book an intro call", href: BOOKING_URL },
+      cta: { label: "Book an intro call", href: INTRO_URL },
       features: [
         { title: "20 hours of design expertise a month, available for all your needs." },
         { title: "Weekly design and strategy calls." },
