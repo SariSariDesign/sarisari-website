@@ -1,6 +1,6 @@
 /**
- * The pages a visitor journey may mention (see lib/journey): every public, indexable page,
- * the /start landing page, the /intro intake page and the five thank-you pages. Nothing else:
+ * The pages a visitor journey may mention (see lib/journey): every public, indexable page
+ * (the /intro booking page among them), the /start landing page and the five thank-you pages. Nothing else:
  * no per-lead report (/s/<slug>), no API route, no unknown path.
  *
  * Server-side only. The route list pulls in the site's copy and every case study, so the
@@ -14,7 +14,6 @@ import { indexableRoutes } from "@/lib/seo/routes";
 export const RECORDABLE_PATHS: readonly string[] = [
   ...indexableRoutes.map((route) => route.path),
   "/start",
-  "/intro",
   ...OFFER_SLUGS.map((slug) => `/thank-you/${slug}`),
 ];
 

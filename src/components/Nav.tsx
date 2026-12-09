@@ -72,7 +72,6 @@ export function Nav() {
           <Button
             href={nav.cta.href}
             size="medium"
-            external
             track={ctaTrack("nav", nav.cta.href)}
             className={compact ? "px-4! py-2! text-label!" : ""}
           >
@@ -104,8 +103,6 @@ export function Nav() {
           ))}
           <Link
             href={nav.cta.href}
-            target="_blank"
-            rel="noopener noreferrer"
             onClick={() => setOpen(false)}
             data-track={ctaTrack("nav_menu", nav.cta.href)}
             className="text-primary-400"
