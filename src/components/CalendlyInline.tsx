@@ -42,19 +42,49 @@ function addWidgetScript(): HTMLScriptElement {
 }
 
 /**
- * Take the five campaign tags out of the address bar, for a visitor who opted out. Calendly's
- * script is understood to copy utm_* from the embedding page's address into the calendar it
- * starts, whatever URL it is given; with none in the address there is nothing for it to copy.
- * The history entry's state is kept, so the router is undisturbed.
+ * Query keys Calendly's widget.js copies from the embedding page's address into the calendar's
+ * URL when the URL it is given lacks them (observed against widget.js sha256 718ec5e8…a83e):
+ * the five UTM tags and salesforce_uuid. The only way to keep them out of the calendar is for
+ * the address not to hold them while the widget starts.
  */
-function dropUtmFromAddress() {
+const HOST_COPIED_KEYS: readonly string[] = [...UTM_KEYS, "salesforce_uuid"];
+
+/**
+ * Run `start` (the call into Calendly's widget) with none of HOST_COPIED_KEYS in the address
+ * bar, so the calendar gets exactly the URL this site built and nothing inherited. Other query
+ * keys, the hash and the history entry's state are kept, so the router is undisturbed.
+ *
+ * `restore` puts the address back afterwards (a visitor who allows tracking keeps their link
+ * as it was); an opted-out visitor's address stays clean. Fails closed: if the address holds
+ * such a key and cannot be cleaned, `start` is not run and this returns false.
+ */
+function startWithCleanAddress(start: () => void, restore: boolean): boolean {
+  const before = new URL(window.location.href);
+  if (!HOST_COPIED_KEYS.some((key) => before.searchParams.has(key))) {
+    start();
+    return true;
+  }
+  const state: unknown = window.history.state;
+  const original = `${before.pathname}${before.search}${before.hash}`;
+  const clean = new URL(before);
+  for (const key of HOST_COPIED_KEYS) clean.searchParams.delete(key);
   try {
-    const url = new URL(window.location.href);
-    if (!UTM_KEYS.some((key) => url.searchParams.has(key))) return;
-    for (const key of UTM_KEYS) url.searchParams.delete(key);
-    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+    window.history.replaceState(state, "", `${clean.pathname}${clean.search}${clean.hash}`);
   } catch {
-    /* History unavailable: the calendar's own URL is still plain. */
+    return false;
+  }
+  try {
+    if (HOST_COPIED_KEYS.some((key) => new URLSearchParams(window.location.search).has(key))) return false;
+    start();
+    return true;
+  } finally {
+    if (restore) {
+      try {
+        window.history.replaceState(state, "", original);
+      } catch {
+        /* Left clean: nothing is leaked by that. */
+      }
+    }
   }
 }
 const assign = (path: string) => window.location.assign(path);
@@ -90,6 +120,7 @@ export function CalendlyInline({
   useEffect(() => {
     const el = parent.current;
     if (!el) return;
+    const container: HTMLElement = el; // Narrowed copy, for the hoisted `start` below.
     const plain = withQuery(calendlyUrl, "hide_gdpr_banner=1");
     let active = true;
     /** The URL the calendar on screen was started with. */
@@ -100,21 +131,39 @@ export function CalendlyInline({
     const clear = () => {
       for (const child of [...el.children]) if (!child.hasAttribute(STATUS_ATTR)) child.remove();
     };
-    const start = () => {
+    // The widget queues a call made while the page is still loading and runs it later, beyond
+    // our reach, with the consent and address of that later moment. So it is not called until
+    // the document is ready; this waits, once, and is cancelled by the cleanup below.
+    let waitingForDocument = false;
+    const onDocumentReady = () => {
+      waitingForDocument = false;
+      start();
+    };
+    function start() {
       if (!active) return;
+      if (document.readyState === "loading") {
+        if (!waitingForDocument) {
+          waitingForDocument = true;
+          document.addEventListener("DOMContentLoaded", onDocumentReady, { once: true });
+        }
+        return; // Consent and URL are read when the document is ready, not now.
+      }
       const calendly = window.Calendly;
       if (typeof calendly?.initInlineWidget !== "function") return setStatus("failed");
-      const url = attributedBookingUrl(plain);
-      if (hasOptedOut()) dropUtmFromAddress();
+      const url = attributedBookingUrl(plain); // Before the address is cleaned: first touch may still be read from it.
       try {
         clear();
-        calendly.initInlineWidget({ url, parentElement: el });
+        const started = startWithCleanAddress(
+          () => calendly.initInlineWidget({ url, parentElement: container }),
+          !hasOptedOut(),
+        );
+        if (!started) return setStatus("failed");
       } catch {
         return setStatus("failed");
       }
       shown = url;
       setStatus("ready");
-    };
+    }
 
     let script: HTMLScriptElement | null = null;
     const fail = () => {
@@ -140,6 +189,7 @@ export function CalendlyInline({
 
     return () => {
       active = false;
+      document.removeEventListener("DOMContentLoaded", onDocumentReady);
       script?.removeEventListener("load", start);
       script?.removeEventListener("error", fail);
       unsubscribe();

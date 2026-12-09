@@ -15,13 +15,46 @@ const EMBED = "hide_gdpr_banner=1";
 
 type InitOptions = { url: string; parentElement: HTMLElement } & Record<string, unknown>;
 
-/** Stands in for Calendly's widget.js: puts an iframe in the parent, as the real one does. */
+/**
+ * Query keys the real widget.js copies from the embedding page's address into the calendar's
+ * URL (its getUtmParamsFromHost): the five UTM tags and salesforce_uuid. Observed by Dwight
+ * against widget.js sha256 718ec5e8…a83e; not in this repo, so modelled here.
+ */
+const HOST_COPIED_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "salesforce_uuid"];
+
+/**
+ * Stands in for Calendly's widget.js, faithful to the two behaviours that matter for privacy:
+ * 1. While the document is still loading, the call is queued until DOMContentLoaded and runs
+ *    then, with whatever the address is by that time. A queued call cannot be cancelled.
+ * 2. When it runs, it fills every key in HOST_COPIED_KEYS that the explicit URL lacks from the
+ *    page's current address (the explicit URL wins on a key it has). It puts an iframe in the parent.
+ * `frame.dataset.url` is the URL the calendar really loads.
+ */
 const initInlineWidget = vi.fn((options: InitOptions) => {
-  const frame = document.createElement("iframe");
-  frame.title = "Stub Calendly";
-  frame.dataset.url = options.url;
-  options.parentElement.appendChild(frame);
+  const run = () => {
+    const url = new URL(options.url);
+    const host = new URLSearchParams(window.location.search);
+    for (const key of HOST_COPIED_KEYS) {
+      if (!url.searchParams.has(key) && host.has(key)) url.searchParams.set(key, host.get(key)!);
+    }
+    const frame = document.createElement("iframe");
+    frame.title = "Stub Calendly";
+    frame.dataset.url = url.toString();
+    options.parentElement.appendChild(frame);
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run, { once: true });
+  else run();
 });
+
+/** Make the document report `loading` until `finishLoading()` is called. */
+function documentLoading() {
+  Object.defineProperty(document, "readyState", { configurable: true, get: () => "loading" });
+  return () => {
+    delete (document as unknown as { readyState?: string }).readyState;
+    document.dispatchEvent(new Event("DOMContentLoaded"));
+  };
+}
+const loadedUrls = (container: HTMLElement) => frames(container).map((f) => f.dataset.url);
 const calendlyLoaded = () => {
   window.Calendly = { initInlineWidget };
 };
@@ -48,6 +81,7 @@ beforeEach(() => {
   delete window.Calendly;
 });
 afterEach(() => {
+  delete (document as unknown as { readyState?: string }).readyState;
   for (const script of scripts()) script.remove();
   delete window.Calendly;
   vi.restoreAllMocks();
@@ -221,6 +255,139 @@ describe("CalendlyInline: campaign tags in the address bar", () => {
     expect(window.location.search).toBe("");
     expect(initInlineWidget).toHaveBeenCalledTimes(2);
     expect(initInlineWidget.mock.calls[1][0].url).toBe(`${CALL}?${EMBED}`);
+  });
+});
+
+describe("CalendlyInline: what the vendor can inherit from the page's address", () => {
+  const PRIVATE = "salesforce_uuid=PRIVATE-CRM-ID";
+  const hostAddress = () => window.location.pathname + window.location.search + window.location.hash;
+
+  it("does not let a denied visitor's host identifier or tags reach the calendar", () => {
+    window.history.replaceState({ kept: true }, "", `/intro?${PRIVATE}&utm_source=x&ref=r#top`);
+    optOutOfTracking();
+    calendlyLoaded();
+    const { container } = mount();
+    expect(loadedUrls(container)).toEqual([`${CALL}?${EMBED}`]);
+    expect(hostAddress()).toBe("/intro?ref=r#top"); // unrelated params and hash kept
+    expect(window.history.state).toEqual({ kept: true });
+  });
+
+  it("does not let an allowed visitor's host identifier reach the calendar either", () => {
+    window.history.replaceState({ kept: true }, "", `/intro?${PRIVATE}&ref=r#top`);
+    calendlyLoaded();
+    const { container } = mount();
+    expect(loadedUrls(container)).toEqual([`${CALL}?${EMBED}`]);
+    expect(loadedUrls(container)[0]).not.toContain("PRIVATE");
+    // The address is put back for an allowed visitor (a reload keeps its tags).
+    expect(hostAddress()).toBe(`/intro?${PRIVATE}&ref=r#top`);
+    expect(window.history.state).toEqual({ kept: true });
+  });
+
+  it("sends exactly the first-touch tags, with no later fill-ins from the current address", () => {
+    captureFirstTouch({ search: "?utm_source=first" });
+    window.history.replaceState(null, "", "/intro?utm_source=second&utm_campaign=later&utm_term=t");
+    calendlyLoaded();
+    const { container } = mount();
+    expect(loadedUrls(container)).toEqual([`${CALL}?${EMBED}&utm_source=first`]);
+  });
+
+  it("starts nothing, and says so, when the address cannot be cleaned and holds a host identifier", () => {
+    window.history.replaceState(null, "", `/intro?${PRIVATE}`);
+    vi.spyOn(window.history, "replaceState").mockImplementation(() => {
+      throw new Error("history unavailable");
+    });
+    calendlyLoaded();
+    const { container } = mount();
+    expect(frames(container)).toHaveLength(0);
+    expect(container.querySelector('[role="status"]')).toHaveTextContent(intro.failed);
+    expect(fallback(container)).toHaveAttribute("href", CALL);
+  });
+
+  it("starts normally when history is unavailable but the address holds nothing to inherit", () => {
+    window.history.replaceState(null, "", "/intro?ref=r");
+    vi.spyOn(window.history, "replaceState").mockImplementation(() => {
+      throw new Error("history unavailable");
+    });
+    calendlyLoaded();
+    const { container } = mount();
+    expect(loadedUrls(container)).toEqual([`${CALL}?${EMBED}`]);
+  });
+
+  it("cleans the address again when a visitor opts out while the calendar is showing", () => {
+    window.history.replaceState(null, "", `/intro?${PRIVATE}&utm_source=x`);
+    calendlyLoaded();
+    const { container } = mount();
+    expect(loadedUrls(container)).toEqual([`${CALL}?${EMBED}&utm_source=x`]);
+    act(() => optOutOfTracking());
+    expect(loadedUrls(container)).toEqual([`${CALL}?${EMBED}`]);
+    expect(hostAddress()).toBe("/intro");
+  });
+});
+
+describe("CalendlyInline: the vendor's deferred start while the document is loading", () => {
+  const TAGGED = "?utm_source=linkedin&utm_medium=social";
+
+  it("asks the vendor nothing until the document is ready, then starts one calendar", () => {
+    captureFirstTouch({ search: TAGGED });
+    const finishLoading = documentLoading();
+    calendlyLoaded();
+    const { container } = mount();
+    expect(initInlineWidget).not.toHaveBeenCalled();
+    act(() => finishLoading());
+    expect(initInlineWidget).toHaveBeenCalledTimes(1);
+    expect(loadedUrls(container)).toEqual([`${CALL}?${EMBED}&utm_source=linkedin&utm_medium=social`]);
+  });
+
+  it("opting out while the document is loading leaves one plain calendar, never a tagged one", () => {
+    captureFirstTouch({ search: TAGGED });
+    window.history.replaceState(null, "", "/intro?utm_source=linkedin");
+    const finishLoading = documentLoading();
+    calendlyLoaded();
+    const { container } = mount();
+    act(() => optOutOfTracking());
+    act(() => finishLoading());
+    expect(loadedUrls(container)).toEqual([`${CALL}?${EMBED}`]);
+  });
+
+  it("starts nothing if it is removed before the document is ready", () => {
+    const finishLoading = documentLoading();
+    calendlyLoaded();
+    const { unmount } = mount();
+    unmount();
+    act(() => finishLoading());
+    expect(initInlineWidget).not.toHaveBeenCalled();
+  });
+
+  it("starts nothing for an offer it was changed away from before the document is ready", () => {
+    const finishLoading = documentLoading();
+    calendlyLoaded();
+    const { container, rerender, navigate } = mount("call");
+    rerender(<CalendlyInline offer="the-audit" navigate={navigate} />);
+    act(() => finishLoading());
+    expect(loadedUrls(container)).toEqual([`${AUDIT}?${EMBED}`]);
+  });
+
+  it("leaves one calendar under Strict Mode when the document finishes loading afterwards", () => {
+    const finishLoading = documentLoading();
+    calendlyLoaded();
+    const { container } = render(
+      <StrictMode>
+        <CalendlyInline offer="call" navigate={vi.fn()} />
+      </StrictMode>,
+    );
+    act(() => finishLoading());
+    expect(initInlineWidget).toHaveBeenCalledTimes(1);
+    expect(frames(container)).toHaveLength(1);
+  });
+
+  it("waits for the document after the script loads too", () => {
+    const finishLoading = documentLoading();
+    const { container } = mount();
+    calendlyLoaded();
+    act(() => void scripts()[0].dispatchEvent(new Event("load")));
+    expect(initInlineWidget).not.toHaveBeenCalled();
+    act(() => finishLoading());
+    expect(loadedUrls(container)).toEqual([`${CALL}?${EMBED}`]);
   });
 });
 
