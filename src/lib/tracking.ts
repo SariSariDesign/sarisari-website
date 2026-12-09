@@ -14,15 +14,8 @@
  * from Vercel previews or localhost.
  */
 
-import {
-  AUDIT_BOOKING_URL,
-  BOOKING_URL,
-  DESIGN_PARTNER_BOOKING_URL,
-  DESIGN_PLUS_BOOKING_URL,
-  DIAGNOSTIC_BOOKING_URL,
-  DIAGNOSTIC_URL,
-  SCORECARD_URL,
-} from "@/content/site";
+import { DIAGNOSTIC_URL, SCORECARD_URL } from "@/content/site";
+import { BOOKING_OFFERS, offerForCalendlyUrl, resolveOffer } from "@/lib/booking";
 
 /** Public container ID (it ships in page HTML). */
 export const GTM_ID = "GTM-WGXK2MTZ";
@@ -143,7 +136,13 @@ function storage(): Storage | null {
   }
 }
 
+/** The visitor opted out on this page. Holds even when the choice can't be stored. */
+let deniedThisPage = false;
+/** Subscriber → whether it has been told. Each is told once. */
+const optOutListeners = new Map<() => void, boolean>();
+
 export function hasOptedOut(): boolean {
+  if (deniedThisPage) return true;
   try {
     return storage()?.getItem(PRIVACY_CHOICE_KEY) === "denied";
   } catch {
@@ -151,14 +150,46 @@ export function hasOptedOut(): boolean {
   }
 }
 
-/** Footer "Your privacy choices": deny all four signals now and on every later page load. */
+/**
+ * Footer "Your privacy choices": deny all four signals now and on every later page load,
+ * then tell everything else that tracks (PostHog, booking attribution, the journey recorder).
+ */
 export function optOutOfTracking() {
+  deniedThisPage = true;
   try {
     storage()?.setItem(PRIVACY_CHOICE_KEY, "denied");
   } catch {
     /* Storage blocked: still deny for this page. */
   }
   gtag("consent", "update", allSignals("denied"));
+  for (const listener of [...optOutListeners.keys()]) notify(listener);
+}
+
+/** Tell a subscriber once. (It may have been told at subscribe time, or by an earlier click.) */
+function notify(listener: () => void) {
+  if (optOutListeners.get(listener) !== false) return;
+  optOutListeners.set(listener, true);
+  try {
+    listener();
+  } catch {
+    /* One subscriber failing must not keep the others tracking. */
+  }
+}
+
+/**
+ * Run `listener` when the visitor opts out. If they already have, it runs once straight away.
+ * Returns the unsubscribe function.
+ */
+export function onOptOut(listener: () => void): () => void {
+  optOutListeners.set(listener, false);
+  if (hasOptedOut()) notify(listener);
+  return () => void optOutListeners.delete(listener);
+}
+
+/** Test hook: a fresh page with no subscribers. Stored choices are the test's to clear. */
+export function resetConsentForTests() {
+  deniedThisPage = false;
+  optOutListeners.clear();
 }
 
 /** `generate_lead` for a form that the server confirmed. No personal data: form id only. */
@@ -169,25 +200,35 @@ export function trackLead(formId: string) {
 /** Stable data-track suffix from an offer anchor id: "offer-design-plus" → "design_plus". */
 export const trackSlug = (id: string) => id.replace(/^offer-/, "").replace(/[^a-zA-Z0-9]+/g, "_").toLowerCase();
 
-const CTA_TARGETS: Record<string, string> = {
-  [BOOKING_URL]: "book_call",
-  [AUDIT_BOOKING_URL]: "book_audit",
-  [DIAGNOSTIC_BOOKING_URL]: "book_diagnostic",
-  [DESIGN_PLUS_BOOKING_URL]: "book_design_plus",
-  [DESIGN_PARTNER_BOOKING_URL]: "book_design_partner",
-  [SCORECARD_URL]: "scorecard",
-  [DIAGNOSTIC_URL]: "diagnostic_app",
-  "/": "home",
-};
+/** Non-booking destinations with a fixed target. Booking targets live in lib/booking. */
+const CTA_TARGETS = new Map<string, string>([
+  [SCORECARD_URL, "scorecard"],
+  [DIAGNOSTIC_URL, "diagnostic_app"],
+  ["/", "home"],
+]);
+
+/** The intake page, with or without a query string or hash. */
+const INTRO_PATH = /^\/intro\/?(?=[?#]|$)/;
+
+function ctaTarget(href: string): string {
+  // A booking keeps one target wherever its button points: straight at Calendly, or at the
+  // intake page (/intro?offer=<slug>) that leads there.
+  const offer = offerForCalendlyUrl(href);
+  if (offer) return BOOKING_OFFERS[offer].trackTarget;
+  if (INTRO_PATH.test(href)) {
+    const query = href.split("#")[0].split("?")[1] ?? "";
+    return BOOKING_OFFERS[resolveOffer(new URLSearchParams(query).get("offer"))].trackTarget;
+  }
+  return CTA_TARGETS.get(href) ?? (trackSlug(href.replace(/^\/+|^#/, "")) || "link");
+}
 
 /**
  * `data-track` label for a CTA: `<placement>_<target>`. The target comes from the link's
  * destination, never its wording, so copy edits don't rename events
- * (e.g. hero + Calendly 30-min → "hero_book_call").
+ * (e.g. hero + Calendly 30-min → "hero_book_call"). Pass `target` to name it yourself.
  */
-export function ctaTrack(placement: string, href: string) {
-  const target = CTA_TARGETS[href] ?? (trackSlug(href.replace(/^\/+|^#/, "")) || "link");
-  return `${placement}_${target}`;
+export function ctaTrack(placement: string, href: string, target?: string) {
+  return `${placement}_${target ?? ctaTarget(href)}`;
 }
 
 // ---- Booking dedupe ----

@@ -217,4 +217,51 @@ describe("data-track labels", () => {
     expect(ctaTrack("offer_card", "/services/retainers")).toBe("offer_card_services_retainers");
     expect(ctaTrack("start_hero", "#pricing")).toBe("start_hero_pricing");
   });
+
+  it.each([
+    ["https://calendly.com/sarisari/30min", "nav_book_call"],
+    ["https://calendly.com/sarisari/the-audit", "nav_book_audit"],
+    ["https://calendly.com/sarisari/sari-sari-activation-sprint-intro-call", "nav_book_diagnostic"],
+    ["https://calendly.com/sarisari/design-plus", "nav_book_design_plus"],
+    ["https://calendly.com/sarisari/the-design-partner", "nav_book_design_partner"],
+  ])("labels the Calendly link %s as %s", (href, label) => {
+    expect(ctaTrack("nav", href)).toBe(label);
+  });
+
+  it("labels a Calendly link the same with campaign tags on it", () => {
+    expect(ctaTrack("hero", "https://calendly.com/sarisari/the-audit?utm_source=google")).toBe("hero_book_audit");
+  });
+
+  it("labels the intake page like the booking it leads to", () => {
+    expect(ctaTrack("hero", "/intro")).toBe("hero_book_call");
+    expect(ctaTrack("footer_cta", "/intro")).toBe("footer_cta_book_call");
+    expect(ctaTrack("pricing", "/intro?offer=the-audit")).toBe("pricing_book_audit");
+    expect(ctaTrack("pricing", "/intro?offer=the-diagnostic")).toBe("pricing_book_diagnostic");
+    expect(ctaTrack("pricing", "/intro?offer=design-plus")).toBe("pricing_book_design_plus");
+    expect(ctaTrack("pricing", "/intro?offer=the-design-partner")).toBe("pricing_book_design_partner");
+    expect(ctaTrack("pricing", "/intro?offer=call")).toBe("pricing_book_call");
+    expect(ctaTrack("pricing", "/intro?utm_source=x&offer=the-audit#top")).toBe("pricing_book_audit");
+  });
+
+  it("labels the intake page as the intro call when the offer is unknown", () => {
+    expect(ctaTrack("pricing", "/intro?offer=nope")).toBe("pricing_book_call");
+    expect(ctaTrack("pricing", "/intro?offer=")).toBe("pricing_book_call");
+    expect(ctaTrack("pricing", "/intro?offer=constructor")).toBe("pricing_book_call");
+  });
+
+  it("does not mistake other paths for the intake page", () => {
+    expect(ctaTrack("nav", "/introduction")).toBe("nav_introduction");
+    expect(ctaTrack("nav", "/intro/more")).toBe("nav_intro_more");
+  });
+
+  it("keeps the other destinations' labels", () => {
+    expect(ctaTrack("thank_you", "/")).toBe("thank_you_home");
+    expect(ctaTrack("nav", "https://activation-diagnostic.sarisari.design/")).toBe("nav_diagnostic_app");
+    expect(ctaTrack("nav", "")).toBe("nav_link");
+  });
+
+  it("takes an explicit target over the link's destination", () => {
+    expect(ctaTrack("hero", "/intro?offer=the-audit", "book_call")).toBe("hero_book_call");
+    expect(ctaTrack("hero", "https://calendly.com/sarisari/30min", "custom")).toBe("hero_custom");
+  });
 });
