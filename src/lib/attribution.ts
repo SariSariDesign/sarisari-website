@@ -93,13 +93,30 @@ export type Referrer = { origin: string; category: ReferrerCategory };
  */
 export type FirstTouchContext = { landing?: string; referrer?: Referrer };
 
-/** `scheme://host` of the longest valid hostname (253) fits well inside this. */
+/** Longest origin kept. A longer one (a hostname near the 253-character DNS limit) is dropped, not cut. */
 export const REFERRER_ORIGIN_MAX_LENGTH = 255;
 
 /** A public DNS name: dot-separated labels ending in a top-level domain that starts with a letter (so not an IP address). */
 const PUBLIC_HOSTNAME = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 /** Top-level names that never resolve on the public internet: a host under one is someone's private network. */
-const PRIVATE_TLDS = new Set(["local", "localhost", "internal", "intranet", "lan", "home", "corp", "test", "invalid", "example", "onion"]);
+const PRIVATE_TLDS = new Set([
+  "local",
+  "localhost",
+  "localdomain",
+  "internal",
+  "intranet",
+  "intra",
+  "private",
+  "lan",
+  "home",
+  "arpa",
+  "corp",
+  "mail",
+  "test",
+  "invalid",
+  "example",
+  "onion",
+]);
 
 const isPublicHostname = (host: string) =>
   host.length <= 253 && PUBLIC_HOSTNAME.test(host) && !PRIVATE_TLDS.has(host.slice(host.lastIndexOf(".") + 1));
@@ -220,7 +237,7 @@ export function captureFirstTouch(input: FirstTouchInput = {}): void {
   if (typeof window === "undefined") return;
   // Deleting on opt-out doesn't depend on any component being mounted.
   unsubscribe ??= onOptOut(clearFirstTouch);
-  if (hasOptedOut()) return;
+  if (forgetIfOptedOut()) return;
   if (Object.keys(firstTouch).length === 0) firstTouch = readUtm(input.search ?? window.location.search);
   // The landing page needs the allowlist; wait for it rather than guess.
   if (!contextCaptured && hasRecordablePaths()) {
@@ -241,11 +258,22 @@ export function clearFirstTouch(): void {
 }
 
 /**
+ * Whether the visitor opted out; if so, what was remembered is deleted, not just hidden.
+ * The subscription in `captureFirstTouch` covers an opt-out on this page; this covers one
+ * made in another tab, which only shows up in storage.
+ */
+function forgetIfOptedOut(): boolean {
+  if (!hasOptedOut()) return false;
+  clearFirstTouch();
+  return true;
+}
+
+/**
  * The tags this visitor first arrived with (a copy). Empty on the server, for an untagged
  * visitor, and for a visitor who used "Your privacy choices".
  */
 export function firstTouchUtm(): Utm {
-  if (typeof window === "undefined" || hasOptedOut()) return {};
+  if (typeof window === "undefined" || forgetIfOptedOut()) return {};
   captureFirstTouch();
   return { ...firstTouch };
 }
@@ -255,7 +283,7 @@ export function firstTouchUtm(): Utm {
  * server, before `captureFirstTouch` has run, and for a visitor who used "Your privacy choices".
  */
 export function firstTouchContext(): FirstTouchContext {
-  if (typeof window === "undefined" || hasOptedOut()) return {};
+  if (typeof window === "undefined" || forgetIfOptedOut()) return {};
   return { ...context, ...(context.referrer ? { referrer: { ...context.referrer } } : {}) };
 }
 

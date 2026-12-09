@@ -94,8 +94,16 @@ test.describe("booking links carry campaign tags to Calendly", () => {
   const PLAIN = "https://calendly.com/sarisari/30min";
   const CLICK_IDS = ["gclid", "gbraid", "wbraid"];
 
+  /** Every page load the browser asked Calendly for in this test (all aborted). */
+  let asked: string[] = [];
+
   test.beforeEach(async ({ context }) => {
-    await context.route(/^https:\/\/([a-z0-9-]+\.)*calendly\.com\//, (route) => route.abort());
+    asked = [];
+    // Context-wide, so it also covers the new tab a booking link opens.
+    await context.route(/^https:\/\/([a-z0-9-]+\.)*calendly\.com\//, (route) => {
+      if (route.request().isNavigationRequest()) asked.push(route.request().url());
+      return route.abort();
+    });
   });
 
   /** The closing band's "Book a call" (on every page, at every viewport width). */
@@ -107,12 +115,11 @@ test.describe("booking links carry campaign tags to Calendly", () => {
 
   /** Click the booking button and return the URL the browser tried to open at Calendly. */
   async function book(page: Page): Promise<string> {
-    const [request] = await Promise.all([
-      page.context().waitForEvent("request", (r) => r.isNavigationRequest() && r.url().startsWith("https://calendly.com/")),
-      bookingLink(page).click(),
-    ]);
+    const before = asked.length;
+    await bookingLink(page).click();
+    await expect.poll(() => asked.length).toBe(before + 1);
     for (const other of page.context().pages()) if (other !== page) await other.close(); // the aborted new tab
-    return request.url();
+    return asked[before];
   }
 
   const query = (url: string) => [...new URL(url).searchParams.entries()];
@@ -146,6 +153,40 @@ test.describe("booking links carry campaign tags to Calendly", () => {
     for (const leak of ["SECRETCLICKID", "gclid", "fbclid", "FB123", "partner", "utm_id", "email", "a%40b.com"]) {
       expect(url).not.toContain(leak);
     }
+  });
+
+  test("tags, click IDs and the referring page are never written to the device", async ({ page, context }) => {
+    await page.goto("/?utm_source=linkedin&utm_medium=social&utm_campaign=MARKERCAMPAIGN&gclid=SECRETCLICKID", {
+      referer: "https://www.linkedin.com/feed/update/MARKERPOST?trk=MARKERTOKEN",
+    });
+    await hydrated(page);
+    await page.getByRole("link", { name: "See all work" }).click();
+    await expect(page).toHaveURL(/\/work$/);
+    expect(await book(page)).toContain("utm_campaign=MARKERCAMPAIGN"); // the tags were held, in memory
+
+    // PostHog (when a project token is configured) keeps its own storage under ph_ / __ph keys.
+    // That is its own product's persistence, governed by the opt-out, and not what this checks.
+    const ours = (key: string) => !/^(ph_|__ph)/.test(key);
+    const stored = await page.evaluate(() => ({
+      local: Object.entries(window.localStorage),
+      session: Object.entries(window.sessionStorage),
+    }));
+    const device = {
+      local: stored.local.filter(([key]) => ours(key)),
+      session: stored.session.filter(([key]) => ours(key)),
+    };
+    const cookies = (await context.cookies()).filter((cookie) => ours(cookie.name));
+    const everything = JSON.stringify({ device, cookies });
+    for (const leak of ["MARKERCAMPAIGN", "MARKERPOST", "MARKERTOKEN", "SECRETCLICKID", "utm_source", "gclid", "linkedin"]) {
+      expect(everything).not.toContain(leak);
+    }
+
+    // The journey buffer is the only thing this feature stores, and it holds events only.
+    const journey = JSON.parse(device.session.find(([key]) => key === "ss_journey")![1]);
+    expect(Object.keys(journey).sort()).toEqual(["events", "v"]);
+    for (const e of journey.events) expect(Object.keys(e).sort()).toEqual(e.t === "page" ? ["at", "p", "t"] : ["at", "l", "t"]);
+    expect(journey.events.filter((e: { t: string }) => e.t === "page").map((e: { p: string }) => e.p)).toEqual(["/", "/work"]);
+    expect(device.local.map(([key]) => key).filter((key) => /utm|attribution|first|referr|landing/i.test(key))).toEqual([]);
   });
 
   for (const key of CLICK_IDS) {

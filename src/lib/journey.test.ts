@@ -18,6 +18,7 @@ import {
   trackLabelOf,
 } from "./journey";
 import { RECORDABLE_PATHS, isRecordablePath } from "./journey-paths";
+import { setRecordablePaths as setPathsDirectly } from "./recordable-paths";
 
 const stored = () => JSON.parse(sessionStorage.getItem(JOURNEY_KEY) ?? "null");
 const pages = () => readJourney().flatMap((e) => (e.t === "page" ? [e.p] : []));
@@ -56,6 +57,15 @@ describe("before the recorder has said which pages may be recorded", () => {
     expect(sessionStorage.getItem(JOURNEY_KEY)).toBe(raw);
     setRecordablePaths(RECORDABLE_PATHS);
     expect(readJourney()).toEqual([{ t: "page", p: "/", at: 1 }]);
+  });
+
+  it("drops a page that leaves the allowlist, whichever component handed over the new list", () => {
+    setRecordablePaths(["/", "/work"]);
+    recordPage("/");
+    recordPage("/work");
+    setPathsDirectly(["/"]); // BookingAttribution hands the list to lib/recordable-paths itself
+    expect(pages()).toEqual(["/"]);
+    expect(serializeJourney()?.pages.map((page) => page.p)).toEqual(["/"]);
   });
 
   it("records only the pages it was given", () => {

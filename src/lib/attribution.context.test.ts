@@ -64,8 +64,16 @@ describe("sanitizeReferrer", () => {
     expect(sanitizeReferrer("https://evilgoogle.com/")?.category).toBe("other");
   });
 
-  it("only ever returns a known category", () => {
-    expect([...REFERRER_CATEGORIES]).toEqual(["search", "social", "ai", "other"]);
+  it("only ever returns one of the four known categories", () => {
+    expect(REFERRER_CATEGORIES).toHaveLength(4);
+    for (const host of ["www.google.com", "t.co", "claude.ai", "mail.google.com", "docs.google.com", "example.org"]) {
+      expect(REFERRER_CATEGORIES).toContain(sanitizeReferrer(`https://${host}/`)?.category);
+    }
+  });
+
+  it("does not call other Google products search", () => {
+    expect(sanitizeReferrer("https://mail.google.com/mail/u/0/")?.category).toBe("other");
+    expect(sanitizeReferrer("https://docs.google.com/document/d/abc")?.category).toBe("other");
   });
 
   it.each([
@@ -88,6 +96,11 @@ describe("sanitizeReferrer", () => {
     ["a single-label intranet host", "http://jira/browse/SEC-1"],
     ["a .local host", "http://printer.local/"],
     ["a .internal host", "https://wiki.corp.internal/page"],
+    ["a home-network host", "http://nas.home.arpa/"],
+    ["a .localdomain host", "http://wiki.localdomain/"],
+    ["a .private host", "https://git.acme.private/"],
+    ["a .intra host", "https://portal.acme.intra/"],
+    ["a trailing-dot host", "https://news.example.org./"],
     ["a non-default port", "https://staging.example.org:8443/"],
   ])("drops a referrer with %s", (_name, raw) => {
     expect(sanitizeReferrer(raw)).toBeUndefined();
@@ -274,6 +287,21 @@ describe("first-touch context and the privacy opt-out", () => {
     optOutOfTracking();
     localStorage.clear();
     resetConsentForTests(); // look behind the opt-out
+    visit("/contact");
+    expect(firstTouchContext()).toEqual({});
+    expect(firstTouchUtm()).toEqual({});
+  });
+
+  it.each([
+    ["firstTouchContext", () => void firstTouchContext()],
+    ["firstTouchUtm", () => void firstTouchUtm()],
+    ["captureFirstTouch", () => captureFirstTouch()],
+  ])("is deleted when %s sees an opt-out made in another tab", (_name, touch) => {
+    visit("/start?utm_source=google");
+    captureFirstTouch({ referrer: "https://www.google.com/" });
+    localStorage.setItem(PRIVACY_CHOICE_KEY, "denied"); // the visitor opted out in a second tab
+    touch();
+    localStorage.clear(); // look behind the opt-out: it was deleted, not just hidden
     visit("/contact");
     expect(firstTouchContext()).toEqual({});
     expect(firstTouchUtm()).toEqual({});

@@ -20,6 +20,7 @@ import { type FirstTouchContext, firstTouchContext } from "@/lib/attribution";
 import {
   hasRecordablePaths,
   isRecordablePath,
+  recordablePathsVersion,
   resetRecordablePathsForTests,
   setRecordablePaths as setPaths,
 } from "@/lib/recordable-paths";
@@ -61,7 +62,7 @@ export type JourneyPayload = {
  * is recorded or read.
  */
 export function setRecordablePaths(paths: readonly string[]): void {
-  if (setPaths(paths)) memory = null; // Re-read storage against the new list.
+  setPaths(paths);
 }
 
 /** True for a well-formed `data-track` label: lowercase letters, digits and underscores, 1–64 long. */
@@ -77,6 +78,8 @@ const isTimestamp = (at: unknown): at is number => Number.isSafeInteger(at) && (
  * survives a reload, so blocked or full storage costs persistence, not the journey.
  */
 let memory: JourneyEvent[] | null = null;
+/** The allowlist version `memory` was last checked against. */
+let memoryPathsVersion = -1;
 let unsubscribe: (() => void) | null = null;
 
 /** Keep only events this module would have recorded itself, rebuilt with known keys only. */
@@ -130,6 +133,9 @@ function current(): JourneyEvent[] | null {
     return null;
   }
   if (!hasRecordablePaths()) return null;
+  // The allowlist changed (whichever component handed it over): drop pages no longer on it.
+  if (memory && memoryPathsVersion !== recordablePathsVersion()) memory = cleanEvents(memory);
+  memoryPathsVersion = recordablePathsVersion();
   memory ??= loadStored();
   return memory;
 }

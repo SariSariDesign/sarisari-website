@@ -9,6 +9,7 @@
  */
 
 let recordable: ReadonlySet<string> | null = null;
+let version = 0;
 
 /** Hand over the allowlist (lib/journey-paths `RECORDABLE_PATHS`). Returns whether it changed. */
 export function setRecordablePaths(paths: readonly string[]): boolean {
@@ -16,8 +17,12 @@ export function setRecordablePaths(paths: readonly string[]): boolean {
   const known = recordable;
   if (known && known.size === next.size && paths.every((path) => known.has(path))) return false;
   recordable = next;
+  version += 1;
   return true;
 }
+
+/** Goes up each time the allowlist changes, so anything holding paths knows to re-check them. */
+export const recordablePathsVersion = (): number => version;
 
 /** Whether the allowlist has arrived. */
 export const hasRecordablePaths = (): boolean => recordable !== null;
@@ -29,4 +34,5 @@ export const isRecordablePath = (pathname: unknown): pathname is string =>
 /** Test hook: a fresh page, before the layout's list has arrived. */
 export function resetRecordablePathsForTests() {
   recordable = null;
+  version += 1;
 }
