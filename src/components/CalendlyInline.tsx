@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { intro } from "@/content/site";
-import { attributedBookingUrl } from "@/lib/attribution";
+import { UTM_KEYS, attributedBookingUrl } from "@/lib/attribution";
 import { BOOKING_OFFERS, type OfferSlug } from "@/lib/booking";
-import { ctaTrack, onOptOut } from "@/lib/tracking";
+import { ctaTrack, hasOptedOut, onOptOut } from "@/lib/tracking";
 
 declare global {
   interface Window {
@@ -21,7 +21,42 @@ const SCHEDULED = "calendly.event_scheduled";
 /** Marks the one child of the calendar's parent that React owns (the status line). */
 const STATUS_ATTR = "data-calendly-status";
 
+/** Set on the script tag once it has loaded, for a later visit to this page that finds it there. */
+const LOADED_ATTR = "data-calendly-loaded";
+
 const withQuery = (href: string, query: string) => `${href}${href.includes("?") ? "&" : "?"}${query}`;
+
+/**
+ * Add Calendly's script to the page. Its outcome is recorded on the tag itself, whether or not
+ * a calendar is still mounted to hear it: a loaded tag is marked, a failed one is taken away so
+ * the next visit to the page tries again instead of waiting on a dead script.
+ */
+function addWidgetScript(): HTMLScriptElement {
+  const script = document.createElement("script");
+  script.src = WIDGET_SRC;
+  script.async = true;
+  script.addEventListener("load", () => script.setAttribute(LOADED_ATTR, ""));
+  script.addEventListener("error", () => script.remove());
+  document.head.appendChild(script);
+  return script;
+}
+
+/**
+ * Take the five campaign tags out of the address bar, for a visitor who opted out. Calendly's
+ * script is understood to copy utm_* from the embedding page's address into the calendar it
+ * starts, whatever URL it is given; with none in the address there is nothing for it to copy.
+ * The history entry's state is kept, so the router is undisturbed.
+ */
+function dropUtmFromAddress() {
+  try {
+    const url = new URL(window.location.href);
+    if (!UTM_KEYS.some((key) => url.searchParams.has(key))) return;
+    for (const key of UTM_KEYS) url.searchParams.delete(key);
+    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+  } catch {
+    /* History unavailable: the calendar's own URL is still plain. */
+  }
+}
 const assign = (path: string) => window.location.assign(path);
 
 type Status = "loading" | "ready" | "failed";
@@ -70,6 +105,7 @@ export function CalendlyInline({
       const calendly = window.Calendly;
       if (typeof calendly?.initInlineWidget !== "function") return setStatus("failed");
       const url = attributedBookingUrl(plain);
+      if (hasOptedOut()) dropUtmFromAddress();
       try {
         clear();
         calendly.initInlineWidget({ url, parentElement: el });
@@ -82,22 +118,19 @@ export function CalendlyInline({
 
     let script: HTMLScriptElement | null = null;
     const fail = () => {
-      script?.remove(); // So a later visit to this page tries again rather than waiting on a dead script.
       if (active) setStatus("failed");
     };
 
     if (typeof window.Calendly?.initInlineWidget === "function") {
       start();
     } else {
-      script = document.querySelector<HTMLScriptElement>(`script[src="${WIDGET_SRC}"]`);
-      if (!script) {
-        script = document.createElement("script");
-        script.src = WIDGET_SRC;
-        script.async = true;
-        document.head.appendChild(script);
+      script = document.querySelector<HTMLScriptElement>(`script[src="${WIDGET_SRC}"]`) ?? addWidgetScript();
+      // Already finished loading (on an earlier visit to this page): its events won't fire again.
+      if (script.hasAttribute(LOADED_ATTR)) start();
+      else {
+        script.addEventListener("load", start);
+        script.addEventListener("error", fail);
       }
-      script.addEventListener("load", start);
-      script.addEventListener("error", fail);
     }
 
     // "Your privacy choices" while a tagged calendar is showing: start it again, plain.

@@ -130,6 +130,9 @@ test.describe("/intro", () => {
     await expect(calendar(page)).toHaveCount(1);
     await expect(calendar(page)).toHaveAttribute("src", `${CALL}?hide_gdpr_banner=1`);
     await expect(fallback(page)).toHaveAttribute("href", CALL);
+    // The tags leave the address bar too, so Calendly's script finds none there to copy.
+    expect(page.url()).not.toContain("utm_");
+    expect(new URL(page.url()).pathname).toBe("/intro");
   });
 
   test("a forged 'booked' message from the page or a same-origin frame goes nowhere", async ({ page }) => {
@@ -175,7 +178,7 @@ test.describe("general 'Book a call' buttons", () => {
     await expect(calendar(page)).toHaveAttribute("src", `${CALL}?hide_gdpr_banner=1`);
   });
 
-  test("/start is untouched: its buttons still open Calendly directly, in a new tab", async ({ page }) => {
+  test("/start's own buttons still open Calendly directly, in a new tab", async ({ page }) => {
     await page.goto("/start");
     // The page's own buttons. (Its closing band is the site-wide one, which goes to /intro.)
     for (const label of ["start_header_book_call", "start_hero_book_call", "start_faq_book_call"]) {

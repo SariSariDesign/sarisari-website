@@ -32,7 +32,8 @@ export default async function IntroPage({ searchParams }: Props) {
           <p className="cols-8 mt-4 text-body text-neutral-700">{intro.who}</p>
 
           <div className="mt-10">
-            <CalendlyInline offer={offer} />
+            {/* Keyed: a different offer is a different calendar, started from scratch. */}
+            <CalendlyInline key={offer} offer={offer} />
           </div>
 
           <h2 id="expect-h" className="mt-16 text-heading-l text-neutral-1000">

@@ -132,6 +132,98 @@ describe("CalendlyInline: loading the calendar", () => {
   });
 });
 
+describe("CalendlyInline: coming back to the page", () => {
+  it("tries again with a fresh script when the first one failed after the visitor had left", () => {
+    const first = mount();
+    const dead = scripts()[0];
+    first.unmount(); // navigated away while the script was still loading
+    dead.dispatchEvent(new Event("error")); // nobody is listening for this visit any more
+    expect(scripts()).toHaveLength(0);
+
+    const { container } = mount();
+    expect(scripts()).toHaveLength(1);
+    expect(scripts()[0]).not.toBe(dead);
+    calendlyLoaded();
+    act(() => void scripts()[0].dispatchEvent(new Event("load")));
+    expect(initInlineWidget).toHaveBeenCalledTimes(1);
+    expect(frames(container)).toHaveLength(1);
+  });
+
+  it("starts the calendar when the script finished loading while the visitor was away", () => {
+    const first = mount();
+    first.unmount();
+    calendlyLoaded();
+    scripts()[0].dispatchEvent(new Event("load"));
+    expect(initInlineWidget).not.toHaveBeenCalled();
+
+    const { container } = mount();
+    expect(scripts()).toHaveLength(1);
+    expect(initInlineWidget).toHaveBeenCalledTimes(1);
+    expect(frames(container)).toHaveLength(1);
+  });
+
+  it("does not wait forever on a script that loaded without Calendly in it", () => {
+    const first = mount();
+    act(() => void scripts()[0].dispatchEvent(new Event("load"))); // loaded, but defined nothing
+    expect(first.container.querySelector('[role="status"]')).toHaveTextContent(intro.failed);
+    first.unmount();
+
+    const { container } = mount();
+    expect(container.querySelector('[role="status"]')).toHaveTextContent(intro.failed);
+    expect(widget(container)).toHaveAttribute("aria-busy", "false");
+  });
+
+  it("starts the calendar while React mounts it twice and the script is still loading (Strict Mode)", () => {
+    const { container } = render(
+      <StrictMode>
+        <CalendlyInline offer="call" navigate={vi.fn()} />
+      </StrictMode>,
+    );
+    expect(scripts()).toHaveLength(1);
+    calendlyLoaded();
+    act(() => void scripts()[0].dispatchEvent(new Event("load")));
+    expect(initInlineWidget).toHaveBeenCalledTimes(1);
+    expect(frames(container)).toHaveLength(1);
+  });
+});
+
+describe("CalendlyInline: campaign tags in the address bar", () => {
+  // Calendly's own script is understood to copy utm_* from the embedding page's address into
+  // the calendar. For a visitor who opted out, there must be none there for it to copy.
+  const LANDING = "/intro?offer=the-audit&utm_source=newsletter&utm_medium=email&utm_campaign=c&utm_content=d&utm_term=e&gclid=G#top";
+
+  it("leaves the address alone for a visitor who has not opted out", () => {
+    window.history.replaceState({ kept: true }, "", LANDING);
+    calendlyLoaded();
+    mount("the-audit");
+    expect(window.location.pathname + window.location.search + window.location.hash).toBe(LANDING);
+  });
+
+  it("takes the five UTM tags out of the address before starting an opted-out visitor's calendar", () => {
+    window.history.replaceState({ kept: true }, "", LANDING);
+    optOutOfTracking();
+    let addressAtStart = "";
+    initInlineWidget.mockImplementationOnce(() => void (addressAtStart = window.location.search));
+    calendlyLoaded();
+    mount("the-audit");
+    expect(addressAtStart).toBe("?offer=the-audit&gclid=G");
+    expect(window.location.pathname + window.location.search + window.location.hash).toBe("/intro?offer=the-audit&gclid=G#top");
+    expect(window.history.state).toEqual({ kept: true }); // the router's history entry is kept
+    expect(initInlineWidget.mock.calls[0][0].url).toBe(`${AUDIT}?${EMBED}`);
+  });
+
+  it("takes them out, and restarts the calendar, when the visitor opts out afterwards", () => {
+    window.history.replaceState(null, "", "/intro?utm_source=newsletter");
+    calendlyLoaded();
+    mount();
+    expect(initInlineWidget.mock.calls[0][0].url).toBe(`${CALL}?${EMBED}&utm_source=newsletter`);
+    act(() => optOutOfTracking());
+    expect(window.location.search).toBe("");
+    expect(initInlineWidget).toHaveBeenCalledTimes(2);
+    expect(initInlineWidget.mock.calls[1][0].url).toBe(`${CALL}?${EMBED}`);
+  });
+});
+
 describe("CalendlyInline: fallback link", () => {
   it.each([
     ["call", CALL, "intro_fallback_book_call"],
