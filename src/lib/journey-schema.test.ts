@@ -84,8 +84,25 @@ describe("sanitizeJourney", () => {
 
   it("is not fooled by prototype keys in JSON", () => {
     const parsed: unknown = JSON.parse('{"v":1,"pages":[],"clicks":{"__proto__":{"polluted":true},"constructor":3}}');
-    expect(() => sanitizeJourney(parsed)).not.toThrow();
+    const result = sanitizeJourney(parsed);
     expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
+    // Either refused outright or kept as plain own keys; never a swapped prototype.
+    if (result) {
+      expect(Object.getPrototypeOf(result.clicks)).toBe(Object.prototype);
+      expect(Object.keys(result.clicks)).toEqual(["constructor"]);
+      expect(result.clicks.constructor).toBe(3);
+    }
+  });
+
+  it("refuses oversized input before validating its contents", () => {
+    const pages = Array.from({ length: 5000 }, () => ({ p: "/", at: 1 }));
+    const clicks = Object.fromEntries(Array.from({ length: 5000 }, (_, i) => [`l_${i}`, 1]));
+    expect(sanitizeJourney({ v: 1, pages, clicks: {} })).toBeNull();
+    expect(sanitizeJourney({ v: 1, pages: [], clicks })).toBeNull();
+  });
+
+  it("rejects a timestamp too large to be a date", () => {
+    expect(sanitizeJourney({ ...valid(), pages: [{ p: "/", at: 8.64e15 + 1 }] })).toBeNull();
   });
 
   it("never throws on a hostile object", () => {

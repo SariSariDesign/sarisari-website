@@ -3,8 +3,9 @@
  * tab, so a later enquiry or booking can say how they got there.
  *
  * What is stored is deliberately small and safe:
- * - Pages: the pathname only, and only for pages on a fixed allowlist. Never a query string,
- *   hash, full URL or title. Per-lead report pages (/s/<slug>) and API routes are not on the list.
+ * - Pages: the pathname only, and only for pages on a fixed allowlist (lib/journey-paths).
+ *   Never a query string, hash, full URL or title. Per-lead report pages (/s/<slug>) and API
+ *   routes are not on the list.
  * - Clicks: the element's `data-track` label only (e.g. "hero_book_call"). Never link text,
  *   an href or an input value.
  * - The last 25 events, in sessionStorage: this tab only, gone when the tab closes.
@@ -13,8 +14,6 @@
  * before they chose is deleted on the spot.
  */
 
-import { OFFER_SLUGS } from "@/lib/booking";
-import { indexableRoutes } from "@/lib/seo/routes";
 import { hasOptedOut, onOptOut } from "@/lib/tracking";
 
 /** sessionStorage key. Value: `{ v: JOURNEY_VERSION, events: JourneyEvent[] }`. */
@@ -39,18 +38,27 @@ export type JourneyPayload = {
   clicks: Record<string, number>;
 };
 
-// ---- What may be recorded (shared with the server-side schema) ----
+// ---- What may be recorded ----
 
-const RECORDABLE_PATHS: ReadonlySet<string> = new Set([
-  ...indexableRoutes.map((route) => route.path),
-  "/start",
-  "/intro",
-  ...OFFER_SLUGS.map((slug) => `/thank-you/${slug}`),
-]);
+/**
+ * The page allowlist, or `null` until JourneyRecorder hands it over. The list itself lives
+ * in lib/journey-paths, which the browser must not import (it would pull every page's copy
+ * and case study into every page's JavaScript), so the root layout passes it down as a prop.
+ * Until it arrives nothing is recorded or read.
+ */
+let recordable: ReadonlySet<string> | null = null;
 
-/** True only for an exact pathname on the allowlist: public pages, /start, /intro and the thank-you pages. */
-export const isRecordablePath = (pathname: unknown): pathname is string =>
-  typeof pathname === "string" && RECORDABLE_PATHS.has(pathname);
+/** Tell the recorder which pathnames it may record (lib/journey-paths `RECORDABLE_PATHS`). */
+export function setRecordablePaths(paths: readonly string[]): void {
+  const known = recordable;
+  if (known && known.size === new Set(paths).size && paths.every((path) => known.has(path))) return;
+  recordable = new Set(paths);
+  memory = null; // Re-read storage against the new list.
+}
+
+/** True only for an exact pathname on the allowlist. */
+const isRecordablePath = (pathname: unknown): pathname is string =>
+  typeof pathname === "string" && recordable !== null && recordable.has(pathname);
 
 /** True for a well-formed `data-track` label: lowercase letters, digits and underscores, 1–64 long. */
 export const isTrackLabel = (label: unknown): label is string => typeof label === "string" && TRACK_LABEL.test(label);
@@ -104,8 +112,12 @@ function clear() {
   }
 }
 
-/** The events to work with, or `null` when the visitor opted out (and the journey is deleted). */
+/**
+ * The events to work with, or `null` when there is nothing to work with: on the server, for
+ * a visitor who opted out (the journey is deleted), or before the allowlist has arrived.
+ */
 function current(): JourneyEvent[] | null {
+  if (typeof window === "undefined") return null; // Never hold a visitor's journey in server memory.
   // Deleting on opt-out is also done by the subscription; checking here covers an opt-out
   // made in another tab or before this page loaded.
   unsubscribe ??= onOptOut(clear);
@@ -113,6 +125,7 @@ function current(): JourneyEvent[] | null {
     clear();
     return null;
   }
+  if (!recordable) return null;
   memory ??= loadStored();
   return memory;
 }
@@ -168,9 +181,18 @@ export function serializeJourney(): JourneyPayload | null {
   return { v: JOURNEY_VERSION, pages, clicks: Object.fromEntries(counts) };
 }
 
+/**
+ * Drop this page's copy so the next use re-reads sessionStorage. For a page restored from
+ * the back/forward cache: its copy predates whatever the pages after it recorded.
+ */
+export function refreshJourney(): void {
+  memory = null;
+}
+
 /** Test hook: a reload starts a fresh JS context. sessionStorage is the test's to clear. */
 export function resetJourneyForTests() {
   unsubscribe?.();
   unsubscribe = null;
   memory = null;
+  recordable = null;
 }

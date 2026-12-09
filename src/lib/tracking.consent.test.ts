@@ -58,6 +58,22 @@ describe("optOutOfTracking", () => {
     expect(consentUpdates()).toHaveLength(2); // consent is still re-sent, as before
   });
 
+  it("tells subscribers when the choice was already stored by another tab", () => {
+    const listener = vi.fn();
+    onOptOut(listener);
+    localStorage.setItem(PRIVACY_CHOICE_KEY, "denied"); // the visitor opted out in a second tab
+    optOutOfTracking();
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not tell a subscriber twice when it was told at subscribe time", () => {
+    localStorage.setItem(PRIVACY_CHOICE_KEY, "denied");
+    const listener = vi.fn();
+    onOptOut(listener);
+    optOutOfTracking();
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+
   it("tells subscribers even when storage is blocked", () => {
     blockStorage();
     const listener = vi.fn();

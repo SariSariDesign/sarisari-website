@@ -6,15 +6,17 @@ import {
   JOURNEY_KEY,
   JOURNEY_MAX_EVENTS,
   JOURNEY_VERSION,
-  isRecordablePath,
   isTrackLabel,
   readJourney,
   recordClick,
   recordPage,
+  refreshJourney,
   resetJourneyForTests,
   serializeJourney,
+  setRecordablePaths,
   trackLabelOf,
 } from "./journey";
+import { RECORDABLE_PATHS, isRecordablePath } from "./journey-paths";
 
 const stored = () => JSON.parse(sessionStorage.getItem(JOURNEY_KEY) ?? "null");
 const pages = () => readJourney().flatMap((e) => (e.t === "page" ? [e.p] : []));
@@ -25,11 +27,62 @@ beforeEach(() => {
   sessionStorage.clear();
   resetConsentForTests();
   resetJourneyForTests();
+  setRecordablePaths(RECORDABLE_PATHS); // what JourneyRecorder does on mount
   (window as unknown as { dataLayer?: unknown[] }).dataLayer = [];
 });
 afterEach(() => {
   vi.restoreAllMocks();
   vi.useRealTimers();
+});
+
+describe("before the recorder has said which pages may be recorded", () => {
+  beforeEach(() => resetJourneyForTests());
+
+  it("records and reads nothing", () => {
+    recordPage("/");
+    recordClick("hero_book_call");
+    expect(readJourney()).toEqual([]);
+    expect(serializeJourney()).toBeNull();
+    expect(sessionStorage.getItem(JOURNEY_KEY)).toBeNull();
+  });
+
+  it("leaves a stored journey alone, to be picked up once it knows", () => {
+    const raw = JSON.stringify({ v: 1, events: [{ t: "page", p: "/", at: 1 }] });
+    sessionStorage.setItem(JOURNEY_KEY, raw);
+    expect(readJourney()).toEqual([]);
+    recordClick("hero_book_call");
+    expect(sessionStorage.getItem(JOURNEY_KEY)).toBe(raw);
+    setRecordablePaths(RECORDABLE_PATHS);
+    expect(readJourney()).toEqual([{ t: "page", p: "/", at: 1 }]);
+  });
+
+  it("records only the pages it was given", () => {
+    setRecordablePaths(["/", "/work"]);
+    recordPage("/");
+    recordPage("/contact");
+    recordPage("/work");
+    expect(pages()).toEqual(["/", "/work"]);
+  });
+});
+
+describe("refreshJourney (a page restored from the back/forward cache)", () => {
+  it("re-reads storage instead of overwriting it with this page's older copy", () => {
+    recordPage("/");
+    // Another document in this tab recorded more, then the visitor pressed Back.
+    sessionStorage.setItem(
+      JOURNEY_KEY,
+      JSON.stringify({
+        v: 1,
+        events: [
+          { t: "page", p: "/", at: 1 },
+          { t: "page", p: "/start", at: 2 },
+        ],
+      }),
+    );
+    refreshJourney();
+    recordPage("/work");
+    expect(pages()).toEqual(["/", "/start", "/work"]);
+  });
 });
 
 describe("isRecordablePath", () => {
@@ -119,6 +172,7 @@ describe("recording pages", () => {
   it("picks the journey back up after a reload", () => {
     recordPage("/");
     resetJourneyForTests(); // a reload starts a fresh JS context; sessionStorage remains
+    setRecordablePaths(RECORDABLE_PATHS);
     recordPage("/work");
     expect(pages()).toEqual(["/", "/work"]);
   });

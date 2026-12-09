@@ -138,7 +138,8 @@ function storage(): Storage | null {
 
 /** The visitor opted out on this page. Holds even when the choice can't be stored. */
 let deniedThisPage = false;
-const optOutListeners = new Set<() => void>();
+/** Subscriber → whether it has been told. Each is told once. */
+const optOutListeners = new Map<() => void, boolean>();
 
 export function hasOptedOut(): boolean {
   if (deniedThisPage) return true;
@@ -154,7 +155,6 @@ export function hasOptedOut(): boolean {
  * then tell everything else that tracks (PostHog, booking attribution, the journey recorder).
  */
 export function optOutOfTracking() {
-  const already = hasOptedOut(); // Subscribers were told when they subscribed.
   deniedThisPage = true;
   try {
     storage()?.setItem(PRIVACY_CHOICE_KEY, "denied");
@@ -162,11 +162,13 @@ export function optOutOfTracking() {
     /* Storage blocked: still deny for this page. */
   }
   gtag("consent", "update", allSignals("denied"));
-  if (already) return;
-  for (const listener of [...optOutListeners]) notify(listener);
+  for (const listener of [...optOutListeners.keys()]) notify(listener);
 }
 
+/** Tell a subscriber once. (It may have been told at subscribe time, or by an earlier click.) */
 function notify(listener: () => void) {
+  if (optOutListeners.get(listener) !== false) return;
+  optOutListeners.set(listener, true);
   try {
     listener();
   } catch {
@@ -179,7 +181,7 @@ function notify(listener: () => void) {
  * Returns the unsubscribe function.
  */
 export function onOptOut(listener: () => void): () => void {
-  optOutListeners.add(listener);
+  optOutListeners.set(listener, false);
   if (hasOptedOut()) notify(listener);
   return () => void optOutListeners.delete(listener);
 }

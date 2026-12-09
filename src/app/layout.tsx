@@ -4,6 +4,7 @@ import { Instrument_Serif, Instrument_Sans, Space_Grotesk } from "next/font/goog
 import { BookingAttribution } from "@/components/BookingAttribution";
 import { JourneyRecorder } from "@/components/JourneyRecorder";
 import { AnnotateGate } from "@/components/dev/AnnotateGate";
+import { RECORDABLE_PATHS } from "@/lib/journey-paths";
 import { openGraphBase } from "@/lib/metadata";
 import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "@/lib/seo/routes";
 import { trackingBootScript } from "@/lib/tracking";
@@ -92,7 +93,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Adds the visitor's campaign tags to Calendly links when they are used. Renders nothing. */}
         <BookingAttribution />
         {/* Records the pages and tracked clicks of this tab's visit (lib/journey). Renders nothing. */}
-        <JourneyRecorder />
+        <JourneyRecorder paths={RECORDABLE_PATHS} />
         {/* Local dev: DevTools. Vercel previews: Agentation via AnnotateGate. Production: only with ?annotate (per tab). */}
         {DevTools ? <DevTools /> : <AnnotateGate />}
       </body>

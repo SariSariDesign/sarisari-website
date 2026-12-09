@@ -2,6 +2,7 @@ import { fireEvent, render } from "@testing-library/react";
 import { StrictMode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { JOURNEY_KEY, readJourney, resetJourneyForTests } from "@/lib/journey";
+import { RECORDABLE_PATHS } from "@/lib/journey-paths";
 import { optOutOfTracking, resetConsentForTests } from "@/lib/tracking";
 import { JourneyRecorder } from "./JourneyRecorder";
 
@@ -27,7 +28,7 @@ function page() {
       </button>
       <input data-testid="email" defaultValue="a@b.com" />
       <p data-testid="plain">Plain text</p>
-      <JourneyRecorder />
+      <JourneyRecorder paths={RECORDABLE_PATHS} />
     </StrictMode>
   );
 }
@@ -49,7 +50,7 @@ beforeEach(() => {
 
 describe("JourneyRecorder", () => {
   it("renders nothing", () => {
-    const { container } = render(<JourneyRecorder />);
+    const { container } = render(<JourneyRecorder paths={RECORDABLE_PATHS} />);
     expect(container).toBeEmptyDOMElement();
   });
 
@@ -115,6 +116,24 @@ describe("JourneyRecorder", () => {
     fireEvent.click(view.getByTestId("icon"));
     expect(sessionStorage.getItem(JOURNEY_KEY)).toBeNull();
     expect(steps()).toEqual([]);
+  });
+
+  it("records only the pages the layout allows", () => {
+    route.pathname = "/work";
+    render(<JourneyRecorder paths={["/"]} />);
+    expect(steps()).toEqual([]);
+  });
+
+  it("re-reads the stored journey when the page comes back from the back/forward cache", () => {
+    const view = render(page());
+    const newer = [
+      { t: "page", p: "/", at: 1 },
+      { t: "page", p: "/start", at: 2 },
+    ];
+    sessionStorage.setItem(JOURNEY_KEY, JSON.stringify({ v: 1, events: newer })); // recorded by a later document
+    window.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }));
+    fireEvent.click(view.getByTestId("icon"));
+    expect(steps()).toEqual(["/", "/start", "nav_book_call"]);
   });
 
   it("stops listening for clicks once unmounted", () => {

@@ -35,8 +35,10 @@ function setHref(link: HTMLAnchorElement, plain: string, next: string) {
  * booking link on the site. Mounted once in the root layout. Renders nothing.
  *
  * It listens on `window` in the bubble phase, so it runs after Google Tag Manager's own click
- * listeners on `document`: analytics keeps seeing the plain link, and the browser opens the
- * tagged one. Untagged and opted-out visitors get exactly the link in the page's HTML.
+ * listeners on `document`: on the first click analytics sees the plain link, and the browser
+ * opens the tagged one. The link stays tagged afterwards (five UTM keys only), so a repeat
+ * click on the same link reports the tagged URL. Untagged and opted-out visitors get exactly
+ * the link in the page's HTML.
  */
 export function BookingAttribution() {
   useEffect(() => {
