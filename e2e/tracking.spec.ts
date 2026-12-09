@@ -87,8 +87,8 @@ test("the visitor journey records in-site navigation, and the privacy opt-out de
 });
 
 // ---- Booking attribution, through the real UI ----
-// A visitor clicks a real "Book a call" button and the test reads the URL the browser asks
-// Calendly for. Every request to Calendly is aborted: no booking page loads, nothing is sent.
+// A visitor follows a real "Book a call" button to the booking page, uses its Calendly link,
+// and the test reads the URL the browser asks Calendly for. Every request to Calendly is aborted: no booking page loads, nothing is sent.
 test.describe("booking links carry campaign tags to Calendly", () => {
   type Page = import("@playwright/test").Page;
   const PLAIN = "https://calendly.com/sarisari/30min";
@@ -106,8 +106,21 @@ test.describe("booking links carry campaign tags to Calendly", () => {
     });
   });
 
-  /** The closing band's "Book a call" (on every page, at every viewport width). */
-  const bookingLink = (page: Page) => page.locator('a[data-track="footer_cta_book_call"]');
+  /**
+   * The Calendly link on the booking page (/intro): "Calendar not loading? Open it in Calendly."
+   * It is the one general booking link that still points at Calendly. (The embedded calendar
+   * never starts here: Calendly's script is aborted with every other request to Calendly.)
+   */
+  const bookingLink = (page: Page) => page.locator('a[data-track="intro_fallback_book_call"]');
+
+  /** The closing band's "Book a call" (on every page, at every viewport width): in-site, to /intro. */
+  async function toIntro(page: Page) {
+    await page.evaluate(() => ((window as unknown as { __sameDocument?: boolean }).__sameDocument = true));
+    await page.locator('a[data-track="footer_cta_book_call"]').click();
+    await expect(page).toHaveURL(/\/intro$/, { timeout: 30_000 });
+    // No reload on the way: the tags are only held in memory.
+    expect(await page.evaluate(() => (window as unknown as { __sameDocument?: boolean }).__sameDocument)).toBe(true);
+  }
 
   /** The page is interactive once the journey recorder (mounted after BookingAttribution) has run. */
   const hydrated = (page: Page) =>
@@ -137,6 +150,7 @@ test.describe("booking links carry campaign tags to Calendly", () => {
     await page.getByRole("link", { name: "See all work" }).click();
     await expect(page).toHaveURL(/\/work$/);
     expect(await page.evaluate(() => (window as unknown as { __sameDocument?: boolean }).__sameDocument)).toBe(true);
+    await toIntro(page);
 
     // Until it is used, the link is exactly what the page's HTML says.
     await expect(bookingLink(page)).toHaveAttribute("href", PLAIN);
@@ -162,6 +176,7 @@ test.describe("booking links carry campaign tags to Calendly", () => {
     await hydrated(page);
     await page.getByRole("link", { name: "See all work" }).click();
     await expect(page).toHaveURL(/\/work$/);
+    await toIntro(page);
     expect(await book(page)).toContain("utm_campaign=MARKERCAMPAIGN"); // the tags were held, in memory
 
     // PostHog (when a project token is configured) keeps its own storage under ph_ / __ph keys.
@@ -185,7 +200,7 @@ test.describe("booking links carry campaign tags to Calendly", () => {
     const journey = JSON.parse(device.session.find(([key]) => key === "ss_journey")![1]);
     expect(Object.keys(journey).sort()).toEqual(["events", "v"]);
     for (const e of journey.events) expect(Object.keys(e).sort()).toEqual(e.t === "page" ? ["at", "p", "t"] : ["at", "l", "t"]);
-    expect(journey.events.filter((e: { t: string }) => e.t === "page").map((e: { p: string }) => e.p)).toEqual(["/", "/work"]);
+    expect(journey.events.filter((e: { t: string }) => e.t === "page").map((e: { p: string }) => e.p)).toEqual(["/", "/work", "/intro"]);
     expect(device.local.map(([key]) => key).filter((key) => /utm|attribution|first|referr|landing/i.test(key))).toEqual([]);
   });
 
@@ -193,6 +208,7 @@ test.describe("booking links carry campaign tags to Calendly", () => {
     test(`a ${key}-only visit books as google / cpc and the click ID is never forwarded`, async ({ page }) => {
       await page.goto(`/?${key}=SECRETCLICKID_${key}`);
       await hydrated(page);
+      await toIntro(page);
       const url = await book(page);
       expect(withoutQuery(url)).toBe(PLAIN);
       expect(query(url)).toEqual([
@@ -209,6 +225,7 @@ test.describe("booking links carry campaign tags to Calendly", () => {
   test("all three click IDs beside real tags: the tags go, the click IDs do not", async ({ page }) => {
     await page.goto("/?gclid=SECRETCLICKID_a&gbraid=SECRETCLICKID_b&wbraid=SECRETCLICKID_c&utm_campaign=c1&utm_term=ux");
     await hydrated(page);
+    await toIntro(page);
     const url = await book(page);
     expect(query(url)).toEqual([
       ["utm_source", "google"],
@@ -222,6 +239,7 @@ test.describe("booking links carry campaign tags to Calendly", () => {
   test("an untagged visitor gets exactly the plain link", async ({ page }) => {
     await page.goto("/?ref=partner&fbclid=FB123"); // query keys that are not campaign tags
     await hydrated(page);
+    await toIntro(page);
     expect(await book(page)).toBe(PLAIN);
     await expect(bookingLink(page)).toHaveAttribute("href", PLAIN);
     await expect(bookingLink(page)).not.toHaveAttribute("data-booking-href");
@@ -230,6 +248,7 @@ test.describe("booking links carry campaign tags to Calendly", () => {
   test("opting out restores a link that was already tagged, and later clicks stay plain", async ({ page }) => {
     await page.goto("/?utm_source=newsletter&utm_medium=email");
     await hydrated(page);
+    await toIntro(page);
 
     // First click: tagged, and the link keeps the tags and remembers its plain URL.
     expect(await book(page)).toBe(`${PLAIN}?utm_source=newsletter&utm_medium=email`);
@@ -253,6 +272,7 @@ test.describe("booking links carry campaign tags to Calendly", () => {
 
     await page.goto("/?utm_source=newsletter&utm_medium=email&gclid=SECRETCLICKID");
     await expect(page.getByText("Tracking off on this device")).toBeVisible(); // hydrated, choice re-read
+    await toIntro(page);
     expect(await book(page)).toBe(PLAIN);
     await expect(bookingLink(page)).toHaveAttribute("href", PLAIN);
     await expect(bookingLink(page)).not.toHaveAttribute("data-booking-href");
