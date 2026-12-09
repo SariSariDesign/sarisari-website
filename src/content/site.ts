@@ -633,8 +633,16 @@ export const thankYou = {
   intro: "Your calendar invite is on its way to your inbox.",
   prepHeading: "To get the most out of the call, have these ready:",
   next: "Want a head start before we talk? Run your free Activation Scorecard and we'll have your top friction points in hand for the call.",
-  primary: { label: "Get free Scorecard", href: SCORECARD_URL },
-  secondary: { label: "Back to home", href: "/" },
+  scorecard: { label: "Get free Scorecard", href: SCORECARD_URL },
+  // What to read before the call. The logo is the way home.
+  work: { label: "See our work", href: "/work" },
+  services: { label: "How we work & pricing", href: "/services" },
+  // Under this heading the page lists every published case study, then these links.
+  waitHeading: "While you wait",
+  waitLinks: [
+    { label: "How we work", href: "/#process", target: "process" },
+    { label: "Pricing", href: "/#pricing", target: "pricing" },
+  ],
   offers: {
     "design-plus": {
       name: "Design+",
