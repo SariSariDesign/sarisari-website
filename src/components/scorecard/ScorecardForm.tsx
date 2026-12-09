@@ -4,6 +4,7 @@ import { cloneElement, isValidElement, useEffect, useId, useRef, useState } from
 import posthog from "posthog-js";
 import { Button } from "@/components/Button";
 import { scorecard } from "@/content/site";
+import { isExternal } from "@/lib/links";
 import { ctaTrack } from "@/lib/tracking";
 import {
   EMPTY_FORM,
@@ -41,7 +42,14 @@ export function ScorecardForm({
   source = "scorecard-preview",
   compact = false,
   submitLabel,
-}: { source?: string; compact?: boolean; submitLabel?: string } = {}) {
+  bookingHref = DIAGNOSTIC_INTRO_URL,
+}: {
+  source?: string;
+  compact?: boolean;
+  submitLabel?: string;
+  /** Where the confirmation's booking button goes. Default: the on-site Diagnostic booking page. */
+  bookingHref?: string;
+} = {}) {
   const [step, setStep] = useState<Step>("form");
   const attribution = useRef<Record<string, string>>({});
   useEffect(() => {
@@ -107,7 +115,7 @@ export function ScorecardForm({
   if (step === "submitting") return <LoadingScreen titleId={headingId} />;
 
   if (step === "done" || step === "duplicate") {
-    return <ConfirmationScreen titleId={headingId} variant={step} />;
+    return <ConfirmationScreen titleId={headingId} variant={step} bookingHref={bookingHref} />;
   }
 
   if (step === "error") {
@@ -287,9 +295,11 @@ function LoadingScreen({ titleId }: { titleId: string }) {
 function ConfirmationScreen({
   titleId,
   variant,
+  bookingHref,
 }: {
   titleId: string;
   variant: "done" | "duplicate";
+  bookingHref: string;
 }) {
   const confirmation = variant === "duplicate" ? scorecard.duplicate : scorecard.confirmation;
   return (
@@ -314,11 +324,12 @@ function ConfirmationScreen({
           {confirmation.bookPrompt}
         </span>
         <Button
-          href={DIAGNOSTIC_INTRO_URL}
+          href={bookingHref}
           variant="secondary"
           size="medium"
           className="rounded-full"
-          track={ctaTrack("scorecard_confirmation", DIAGNOSTIC_INTRO_URL)}
+          external={isExternal(bookingHref)}
+          track={ctaTrack("scorecard_confirmation", bookingHref)}
         >
           {scorecard.bookLabel}
         </Button>

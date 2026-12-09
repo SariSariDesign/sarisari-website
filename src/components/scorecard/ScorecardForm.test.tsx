@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { DIAGNOSTIC_BOOKING_URL } from "@/content/site";
 import { ScorecardForm } from "./ScorecardForm";
 
 async function fill() {
@@ -43,6 +44,33 @@ describe("ScorecardForm", () => {
     expect(book).not.toBeNull();
     expect(book).toHaveAttribute("href", "/intro?offer=the-diagnostic");
     expect(book).not.toHaveAttribute("target");
+  });
+
+  it("sends the duplicate confirmation's booking button to the same on-site page by default", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ ok: true, duplicate: true })));
+    const { container } = render(<ScorecardForm />);
+    await fill();
+    await screen.findByRole("heading", { name: "You've already got one on the way." });
+    const book = container.querySelector('a[data-track="scorecard_confirmation_book_diagnostic"]');
+    expect(book).toHaveAttribute("href", "/intro?offer=the-diagnostic");
+    expect(book).not.toHaveAttribute("target");
+  });
+
+  it.each([
+    ["done", { ok: true, duplicate: false }, "Your scorecard is on its way."],
+    ["duplicate", { ok: true, duplicate: true }, "You've already got one on the way."],
+  ])("bookingHref: the %s confirmation keeps an offsite Calendly link, in a new tab", async (_name, reply, heading) => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(reply)));
+    const { container } = render(
+      <ScorecardForm source="squeeze-start" compact bookingHref={DIAGNOSTIC_BOOKING_URL} />,
+    );
+    await fill();
+    await screen.findByRole("heading", { name: heading });
+    const book = container.querySelector('a[data-track="scorecard_confirmation_book_diagnostic"]');
+    expect(book).toHaveAttribute("href", DIAGNOSTIC_BOOKING_URL);
+    expect(book).toHaveAttribute("target", "_blank");
+    expect(book).toHaveAttribute("rel", "noopener noreferrer");
+    expect(container.querySelector('a[href^="/intro"]')).toBeNull();
   });
 
   it("shows the duplicate state when the API reports one", async () => {

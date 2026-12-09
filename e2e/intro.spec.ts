@@ -1,5 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import {
+  AUDIT_BOOKING_URL,
+  BOOKING_URL,
+  DESIGN_PLUS_BOOKING_URL,
+  DIAGNOSTIC_BOOKING_URL,
+  footerCta,
+} from "../src/content/site";
+import { squeeze } from "../src/content/squeeze";
 
 /**
  * The on-site booking page (/intro), the buttons that lead to it, and the thank-you page a
@@ -178,16 +186,102 @@ test.describe("general 'Book a call' buttons", () => {
     await expect(calendar(page)).toHaveAttribute("src", `${CALL}?hide_gdpr_banner=1`);
   });
 
-  test("/start's own buttons still open Calendly directly, in a new tab", async ({ page }) => {
-    await page.goto("/start");
-    // The page's own buttons. (Its closing band is the site-wide one, which goes to /intro.)
-    for (const label of ["start_header_book_call", "start_hero_book_call", "start_faq_book_call"]) {
+});
+
+/**
+ * /start protects a live Google Ads campaign: every booking link on it goes straight to
+ * Calendly in a new tab, from the first paint and after a Scorecard is requested.
+ * Requests to Calendly are aborted (beforeEach) and the Scorecard API is mocked: no live writes.
+ */
+test.describe("/start keeps its direct Calendly links", () => {
+  const direct = [
+    ["start_header_book_call", squeeze.cta.href],
+    ["start_hero_book_call", squeeze.hero.cta.href],
+    ["start_faq_book_call", squeeze.cta.href],
+    ["footer_cta_book_call", BOOKING_URL], // the closing band, as it was before /intro existed
+    ...squeeze.pricing.offers.map((o) => [`start_pricing_${bookTarget(o.cta.href)}`, o.cta.href] as const),
+  ] as const;
+
+  function bookTarget(href: string) {
+    return href === AUDIT_BOOKING_URL
+      ? "book_audit"
+      : href === DIAGNOSTIC_BOOKING_URL
+        ? "book_diagnostic"
+        : href === DESIGN_PLUS_BOOKING_URL
+          ? "book_design_plus"
+          : "book_design_partner";
+  }
+
+  async function expectDirect(page: Page) {
+    for (const [label, href] of direct) {
       const link = page.locator(`a[data-track="${label}"]`);
-      await expect(link, label).toHaveAttribute("href", CALL);
+      await expect(link, label).toHaveCount(1);
+      await expect(link, label).toHaveAttribute("href", href);
       await expect(link, label).toHaveAttribute("target", "_blank");
+      await expect(link, label).toHaveAttribute("rel", "noopener noreferrer");
     }
-    await expect(page.locator('a[data-track="start_pricing_book_audit"]')).toHaveAttribute("href", AUDIT);
+    await expect(page.locator('a[href^="/intro"]')).toHaveCount(0);
     await expect(page.getByRole("navigation")).toHaveCount(0);
+  }
+
+  async function requestScorecard(page: Page, duplicate: boolean) {
+    let requests = 0;
+    await page.route("**/api/scorecard-request", (route) => {
+      requests += 1;
+      return route.fulfill({ json: { ok: true, duplicate } });
+    });
+    const form = page.locator("#scorecard");
+    await form.getByLabel("Name", { exact: true }).fill("Ada Lovelace");
+    await form.getByLabel("Company", { exact: true }).fill("Engines");
+    await form.getByLabel("Work email").fill("ada@example.com");
+    await form.getByLabel("Funding stage").selectOption("Seed");
+    await form.getByLabel(/company website/i).fill("engines.io");
+    await form.getByRole("button", { name: squeeze.scorecard.submitLabel }).click();
+    return () => requests;
+  }
+
+  test("header, hero, FAQ, offer cards and closing band", async ({ page }) => {
+    await page.goto("/start");
+    await expectDirect(page);
+    // The closing band reads exactly as the site-wide one does.
+    await expect(page.locator("#cta-h")).toHaveText(footerCta.headline);
+    await expect(page.locator('a[data-track="footer_cta_scorecard"]')).toHaveAttribute("href", footerCta.secondary.href);
+  });
+
+  for (const [name, duplicate, heading] of [
+    ["done", false, "Your scorecard is on its way."],
+    ["duplicate", true, "You've already got one on the way."],
+  ] as const) {
+    test(`the ${name} Scorecard confirmation books the Diagnostic directly, and nothing else changes`, async ({ page }) => {
+      await page.goto("/start");
+      await hydrated(page);
+      const requests = await requestScorecard(page, duplicate);
+      await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+      expect(requests()).toBe(1);
+
+      const confirmation = page.locator('a[data-track="scorecard_confirmation_book_diagnostic"]');
+      await expect(confirmation).toHaveCount(1);
+      await expect(confirmation).toHaveAttribute("href", DIAGNOSTIC_BOOKING_URL);
+      await expect(confirmation).toHaveAttribute("href", squeeze.pricing.offers[1].cta.href);
+      await expect(confirmation).toHaveAttribute("target", "_blank");
+      await expect(confirmation).toHaveAttribute("rel", "noopener noreferrer");
+      await expectDirect(page); // still no /intro anchor, and the other links are as they were
+    });
+  }
+
+  test("the standalone Scorecard page still books the Diagnostic on the site, in the same tab", async ({ page }) => {
+    await page.goto("/scorecard-preview");
+    await hydrated(page);
+    await page.route("**/api/scorecard-request", (route) => route.fulfill({ json: { ok: true, duplicate: false } }));
+    await page.getByLabel("Name", { exact: true }).fill("Ada Lovelace");
+    await page.getByLabel("Company", { exact: true }).fill("Engines");
+    await page.getByLabel("Work email").fill("ada@example.com");
+    await page.getByLabel("Funding stage").selectOption("Seed");
+    await page.getByLabel(/company website/i).fill("engines.io");
+    await page.getByRole("button", { name: /get your free activation scorecard/i }).click();
+    const confirmation = page.locator('a[data-track="scorecard_confirmation_book_diagnostic"]');
+    await expect(confirmation).toHaveAttribute("href", "/intro?offer=the-diagnostic");
+    await expect(confirmation).not.toHaveAttribute("target");
   });
 });
 
