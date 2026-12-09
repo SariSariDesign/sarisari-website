@@ -777,6 +777,42 @@ export const contact = {
 };
 
 /**
+ * /intro: the on-site booking page every general "Book a call" opens. The calendar is embedded
+ * (components/CalendlyInline); `?offer=<slug>` picks an offer's calendar instead of the intro call.
+ * Copy derived from the closing band and the thank-you prep list. ⚠️ founders may edit.
+ */
+export const intro = {
+  meta: {
+    title: "Book an intro call",
+    description:
+      "Book a 30-minute intro call with Sari Sari Design. Tell us what you're building, or where it's stuck, and we'll tell you what we'd change first.",
+  },
+  eyebrow: "Intro call",
+  title: "Tell us what you're building, or where it's stuck.",
+  subhead: "Pick a time below. Thirty minutes, no slides, no pitch.",
+  who: "You'll talk with Zach Chaco, Sari Sari's CEO and co-founder. The call is 30 minutes.",
+  expectHeading: "What to expect",
+  expect: [
+    {
+      title: "Tell us what you're building",
+      body: "Where it's stuck, or what you want to change first. A link to your product helps.",
+    },
+    {
+      title: "We tell you what we'd change first",
+      body: "You leave with our read on the highest-impact fix, whether or not you work with us.",
+    },
+    {
+      title: "Decide if we're the right team",
+      body: "If it fits, we'll propose the smallest engagement that fixes it: an Audit, a Diagnostic, or a retainer.",
+    },
+  ],
+  proofHeading: "Teams we've worked with",
+  fallback: "Calendar not loading? Open it in Calendly.",
+  loading: "Loading the calendar…",
+  failed: "The calendar didn't load. Use the link below to open it in Calendly.", // ⚠️ drafted
+};
+
+/**
  * Free lead-magnet page (`/scorecard-preview`): captures a lead and emails back
  * a personalized Activation Scorecard preview.
  */
