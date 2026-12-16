@@ -50,6 +50,7 @@ export default async function IntroPage({ searchParams }: Props) {
               {intro.title}
             </h1>
             <p className="mx-auto text-body text-neutral-700">{intro.subhead}</p>
+            <a href="/contact" className="text-body text-neutral-700 underline underline-offset-4">Prefer to write? Contact us instead</a>
           </div>
 
           <div className="mt-6 md:mt-10">
