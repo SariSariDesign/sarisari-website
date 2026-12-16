@@ -816,6 +816,9 @@ export const intro = {
     },
   ],
   proofHeading: "Teams we've worked with",
+  fallbackLead: "Calendar not loading?",
+  fallbackLink: "Open it in Calendly.",
+  /** The whole fallback sentence, for tests and screen readers. */
   fallback: "Calendar not loading? Open it in Calendly.",
   loading: "Loading the calendar…",
   failed: "The calendar didn't load. Use the link below to open it in Calendly.", // ⚠️ drafted

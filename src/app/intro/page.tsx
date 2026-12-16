@@ -69,7 +69,7 @@ export default async function IntroPage({ searchParams }: Props) {
                 <span aria-hidden className="ds-label text-label text-neutral-700">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <h3 className="text-heading-m text-neutral-1000">{item.title}</h3>
+                <h3 className="text-pretty text-heading-m text-neutral-1000">{item.title}</h3>
                 <p className="text-body-s text-neutral-700">{item.body}</p>
               </li>
             ))}

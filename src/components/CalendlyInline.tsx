@@ -215,11 +215,11 @@ export function CalendlyInline({
   }, [navigate, thankYouPath]);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-[480px] flex-col gap-4">
       <div
         ref={parent}
         className={`calendly-inline-widget w-full rounded border border-neutral-300 bg-white ${
-          status === "failed" ? "" : "min-h-[560px] md:h-[720px]"
+          status === "failed" ? "" : "min-h-80 md:min-h-[560px]"
         }`}
         data-auto-load="false"
         aria-busy={status === "loading"}
@@ -235,9 +235,9 @@ export function CalendlyInline({
         target="_blank"
         rel="noopener noreferrer"
         data-track={ctaTrack("intro_fallback", calendlyUrl)}
-        className="self-start text-body-s text-neutral-700 underline underline-offset-2"
+        className="self-center text-body-s text-neutral-700"
       >
-        {intro.fallback}
+        {intro.fallbackLead} <span className="underline underline-offset-2">{intro.fallbackLink}</span>
       </a>
     </div>
   );
