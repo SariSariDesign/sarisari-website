@@ -14,7 +14,7 @@ import { SectionHeader } from "@/components/SectionHeader";
 import { WorkCarousel } from "@/components/WorkCarousel";
 import { Wordmark } from "@/components/Wordmark";
 import { ScorecardForm } from "@/components/scorecard/ScorecardForm";
-import { faq, hero } from "@/content/site";
+import { BOOKING_URL, DIAGNOSTIC_BOOKING_URL, faq, footerCta, hero } from "@/content/site";
 import { squeeze } from "@/content/squeeze";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -207,7 +207,7 @@ export default function StartPage() {
               <p className="max-w-[40ch] text-lead text-neutral-700">{squeeze.scorecard.body}</p>
             </div>
             <div className="col-span-full lg:col-span-6 lg:col-start-7">
-              <ScorecardForm source="squeeze-start" compact submitLabel={squeeze.scorecard.submitLabel} />
+              <ScorecardForm source="squeeze-start" compact submitLabel={squeeze.scorecard.submitLabel} bookingHref={DIAGNOSTIC_BOOKING_URL} />
             </div>
           </div>
         </Section>
@@ -229,7 +229,15 @@ export default function StartPage() {
           </div>
         </Section>
       </main>
-      <FooterCta />
+      {/* The site-wide closing band now books through /intro; the ads page keeps its direct Calendly link. */}
+      <FooterCta
+        content={{
+          headline: footerCta.headline,
+          subhead: footerCta.subhead,
+          primary: { ...footerCta.cta, href: BOOKING_URL },
+          secondary: footerCta.secondary,
+        }}
+      />
     </>
   );
 }

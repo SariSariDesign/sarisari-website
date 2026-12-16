@@ -82,7 +82,7 @@ describe("sitemap", () => {
   });
 
   it("still lists the pages it listed before the route list existed", () => {
-    expect(indexableRoutes.slice(0, 9).map((r) => r.path)).toEqual([
+    expect(indexableRoutes.slice(0, 10).map((r) => r.path)).toEqual([
       "/",
       "/services",
       "/services/retainers",
@@ -90,10 +90,11 @@ describe("sitemap", () => {
       "/work",
       "/scorecard-preview",
       "/contact",
+      "/intro",
       "/privacy",
       "/terms",
     ]);
-    expect(indexableRoutes.slice(9).every((r) => r.kind === "case-study")).toBe(true);
+    expect(indexableRoutes.slice(10).every((r) => r.kind === "case-study")).toBe(true);
   });
 
   it("uses https www URLs with no trailing slash, query or fragment", () => {

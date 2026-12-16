@@ -33,7 +33,7 @@ export const lendzi: CaseStudy = {
       headline: "AI concepts that all look fine? Start with a diagnosis.",
       subhead:
         "AI tools are great for exploring and for moving fast once the direction is clear. We find the problem first, so you know which direction to build and how to tell if it worked.",
-      primary: { label: "Book a call", href: "https://calendly.com/sarisari/30min" },
+      primary: { label: "Book a call", href: "/intro" },
       secondary: { label: "Get Free Scorecard", href: SCORECARD_URL },
     },
     blocks: [

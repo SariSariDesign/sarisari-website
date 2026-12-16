@@ -1,3 +1,4 @@
+import { isExternal } from "@/lib/links";
 import { ctaTrack, trackSlug } from "@/lib/tracking";
 import { Button } from "./Button";
 
@@ -29,7 +30,7 @@ export function RetainerPanel({ retainer: r }: { retainer: Retainer }) {
         <div>
           <Button
             href={r.cta.href}
-            external
+            external={isExternal(r.cta.href)}
             track={ctaTrack(`retainer_${trackSlug(r.name ?? r.id ?? "panel")}`, r.cta.href)}
           >
             {r.cta.label}

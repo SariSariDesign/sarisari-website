@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookingTracker } from "@/components/BookingTracker";
 import { Button } from "@/components/Button";
 import { FooterCta } from "@/components/FooterCta";
-import { Nav } from "@/components/Nav";
+import { LogoHeader } from "@/components/LogoHeader";
 import { PageHeader } from "@/components/PageHeader";
 import { Section } from "@/components/Section";
+import { publishedCaseStudies } from "@/content/case-studies";
 import { thankYou } from "@/content/site";
 import { isExternal } from "@/lib/links";
 import { ctaTrack } from "@/lib/tracking";
@@ -14,6 +16,10 @@ type Slug = keyof typeof thankYou.offers;
 type Props = { params: Promise<{ offer: string }> };
 
 const isSlug = (s: string): s is Slug => s in thankYou.offers;
+
+const waitRow = "flex flex-col gap-1 border-t border-neutral-300 py-4 md:flex-row md:items-baseline md:gap-6";
+const waitLink =
+  "shrink-0 text-body text-primary-400 underline underline-offset-4 transition-colors duration-150 ease-out hover:text-primary-500 md:w-44";
 
 /** One static page per Calendly event type: /thank-you/design-plus, /the-audit,
  * /the-diagnostic, /the-design-partner, /call. */
@@ -43,14 +49,17 @@ export default async function ThankYouPage({ params }: Props) {
   const { offer } = await params;
   if (!isSlug(offer)) notFound();
   const o = thankYou.offers[offer];
+  // Published studies that have a page. Drafts never appear.
+  const studies = publishedCaseStudies.filter((c) => c.page);
   return (
     <>
-      <Nav />
+      {/* Logo-only header: the logo goes home; the page's own links say what to read next. */}
+      <LogoHeader />
       <BookingTracker type={offer} />
       <main>
         <Section className="bg-neutral-100">
           <PageHeader eyebrow={o.name} title={thankYou.title} intro={thankYou.intro} />
-          {/* Prep checklist for this call, then the Scorecard nudge. */}
+          {/* Prep checklist for this call, then what to read while waiting, then the Scorecard nudge. */}
           <div className="mt-12 flex max-w-[640px] flex-col gap-4">
             <h2 className="text-heading-m text-neutral-1000">{thankYou.prepHeading}</h2>
             <ol className="flex flex-col">
@@ -67,24 +76,56 @@ export default async function ThankYouPage({ params }: Props) {
               ))}
             </ol>
           </div>
-          <div className="mt-10 flex flex-col items-start gap-6">
+          <div className="mt-10 flex flex-wrap items-center gap-4">
+            <Button href={thankYou.work.href} track={ctaTrack("thank_you", thankYou.work.href)}>
+              {thankYou.work.label}
+            </Button>
+            <Button
+              href={thankYou.services.href}
+              variant="secondary"
+              track={ctaTrack("thank_you", thankYou.services.href)}
+            >
+              {thankYou.services.label}
+            </Button>
+          </div>
+
+          <div className="mt-16 flex max-w-[640px] flex-col gap-4">
+            <h2 id="wait-h" className="text-heading-m text-neutral-1000">
+              {thankYou.waitHeading}
+            </h2>
+            <ul aria-labelledby="wait-h" className="flex flex-col">
+              {studies.map((c) => (
+                <li key={c.slug} className={waitRow}>
+                  <Link
+                    href={`/work/${c.slug}`}
+                    data-track={ctaTrack("thank_you", `/work/${c.slug}`)}
+                    className={waitLink}
+                  >
+                    {c.client}
+                  </Link>
+                  <span className="text-body-s text-neutral-700">{c.page?.title}</span>
+                </li>
+              ))}
+              {thankYou.waitLinks.map((l) => (
+                <li key={l.href} className={waitRow}>
+                  <Link href={l.href} data-track={ctaTrack("thank_you", l.href, l.target)} className={waitLink}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="mt-10 flex max-w-[640px] flex-col items-start gap-4">
             <p className="max-w-[56ch] text-body text-neutral-700">{thankYou.next}</p>
-            <div className="flex flex-wrap items-center gap-4">
-              <Button
-                href={thankYou.primary.href}
-                external={isExternal(thankYou.primary.href)}
-                track={ctaTrack("thank_you", thankYou.primary.href)}
-              >
-                {thankYou.primary.label}
-              </Button>
-              <Button
-                href={thankYou.secondary.href}
-                variant="secondary"
-                track={ctaTrack("thank_you", thankYou.secondary.href)}
-              >
-                {thankYou.secondary.label}
-              </Button>
-            </div>
+            <Button
+              href={thankYou.scorecard.href}
+              variant="ghost"
+              external={isExternal(thankYou.scorecard.href)}
+              track={ctaTrack("thank_you", thankYou.scorecard.href)}
+            >
+              {thankYou.scorecard.label}
+            </Button>
           </div>
         </Section>
       </main>

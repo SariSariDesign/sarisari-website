@@ -1,5 +1,5 @@
 import { publishedCaseStudies } from "@/content/case-studies";
-import { contact, diagnostic, retainers, scorecard, servicesPage, workIndex } from "@/content/site";
+import { contact, diagnostic, intro, retainers, scorecard, servicesPage, workIndex } from "@/content/site";
 
 /**
  * The one list of public, indexable pages. Everything search engines and AI crawlers read
@@ -53,6 +53,8 @@ const staticRoutes: SiteRoute[] = [
     label: scorecard.page.meta.title,
   },
   { path: "/contact", kind: "contact", title: "Contact", description: contact.intro, label: "Contact" },
+  // The booking page. "contact" gives it the ContactPage markup and the llms.txt Contact section.
+  { path: "/intro", kind: "contact", title: intro.meta.title, description: intro.meta.description, label: "Book a call" },
   { path: "/privacy", kind: "legal", title: "Privacy Policy", label: "Privacy Policy" },
   { path: "/terms", kind: "legal", title: "Terms & Conditions", label: "Terms & Conditions" },
 ];

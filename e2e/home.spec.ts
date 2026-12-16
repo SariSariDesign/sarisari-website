@@ -17,9 +17,10 @@ test.describe("homepage", () => {
     }
   });
 
-  test("primary CTAs point at Calendly", async ({ page }) => {
+  test("primary CTAs point at the on-site booking page, in the same tab", async ({ page }) => {
     const cta = page.getByRole("link", { name: /book a call/i }).first();
-    await expect(cta).toHaveAttribute("href", /calendly\.com\/sarisari/);
+    await expect(cta).toHaveAttribute("href", "/intro");
+    await expect(cta).not.toHaveAttribute("target", "_blank");
   });
 
   test("the Kenchan case links to its study page", async ({ page }) => {

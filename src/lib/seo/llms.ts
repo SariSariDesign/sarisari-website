@@ -1,4 +1,4 @@
-import { BOOKING_URL, CONTACT_EMAIL } from "@/content/site";
+import { CONTACT_EMAIL } from "@/content/site";
 import { absoluteUrl, indexableRoutes, SITE_DESCRIPTION, SITE_NAME, type RouteKind, type SiteRoute } from "./routes";
 import { isPlaceholder } from "./schema";
 
@@ -35,7 +35,7 @@ export function buildLlmsTxt(routes: readonly SiteRoute[] = indexableRoutes): st
   return [
     `# ${SITE_NAME}`,
     `> ${SITE_DESCRIPTION}`,
-    `Email: ${CONTACT_EMAIL}. Book a call: ${BOOKING_URL}`,
+    `Email: ${CONTACT_EMAIL}. Book a call: ${absoluteUrl("/intro")}`,
     ...sections,
   ].join("\n\n") + "\n";
 }
