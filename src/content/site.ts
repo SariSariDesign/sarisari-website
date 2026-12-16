@@ -798,7 +798,7 @@ export const intro = {
   /** Zach's headshot, above the eyebrow. */
   host: { name: "Zach Chaco", photo: "/team/zach-chaco.jpg" },
   eyebrow: "Book a 30-minute call with Zach",
-  title: "Tell us what you're building, or where it's stuck.",
+  title: "Tell us what you're building, or\u00a0where it's stuck.",
   subhead: "We'll help you map the right scope, timeline, and next steps.",
   expectHeading: "What to expect",
   expect: [

@@ -46,7 +46,7 @@ export default async function IntroPage({ searchParams }: Props) {
               depending on the viewport. The 4px negative indent shortens the first line just
               enough that the break always lands after "building," when the title is two lines.
             */}
-            <h1 className="mx-auto max-w-4xl -indent-1 text-balance font-brand text-display-m text-neutral-1000">
+            <h1 className="mx-auto max-w-4xl text-balance md:-indent-1 font-brand text-display-m text-neutral-1000">
               {intro.title}
             </h1>
             <p className="mx-auto text-body text-neutral-700">{intro.subhead}</p>

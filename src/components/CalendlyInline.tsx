@@ -121,7 +121,7 @@ export function CalendlyInline({
     const el = parent.current;
     if (!el) return;
     const container: HTMLElement = el; // Narrowed copy, for the hoisted `start` below.
-    const plain = withQuery(calendlyUrl, "hide_gdpr_banner=1");
+    const plain = withQuery(calendlyUrl, "hide_gdpr_banner=1&hide_event_type_details=1");
     let active = true;
     /** The URL the calendar on screen was started with. */
     let shown: string | null = null;

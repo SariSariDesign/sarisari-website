@@ -94,7 +94,7 @@ test.describe("/intro", () => {
     await expect(fallback(page)).toHaveAttribute("data-track", "intro_fallback_book_call");
 
     await expect(calendar(page)).toHaveCount(1);
-    await expect(calendar(page)).toHaveAttribute("src", `${CALL}?hide_gdpr_banner=1`);
+    await expect(calendar(page)).toHaveAttribute("src", `${CALL}?hide_gdpr_banner=1&hide_event_type_details=1`);
     await expect(page.locator(".calendly-inline-widget")).toHaveAttribute("aria-busy", "false");
     await expect(page.locator(`script[src="${WIDGET_SRC}"]`)).toHaveCount(1);
 
@@ -103,12 +103,12 @@ test.describe("/intro", () => {
 
   test("?offer=<slug> shows that offer's calendar; an unknown offer shows the intro call", async ({ page, request }) => {
     await page.goto("/intro?offer=the-audit");
-    await expect(calendar(page)).toHaveAttribute("src", `${AUDIT}?hide_gdpr_banner=1`);
+    await expect(calendar(page)).toHaveAttribute("src", `${AUDIT}?hide_gdpr_banner=1&hide_event_type_details=1`);
     await expect(fallback(page)).toHaveAttribute("href", AUDIT);
     await expect(fallback(page)).toHaveAttribute("data-track", "intro_fallback_book_audit");
 
     await page.goto("/intro?offer=nope");
-    await expect(calendar(page)).toHaveAttribute("src", `${CALL}?hide_gdpr_banner=1`);
+    await expect(calendar(page)).toHaveAttribute("src", `${CALL}?hide_gdpr_banner=1&hide_event_type_details=1`);
     await expect(fallback(page)).toHaveAttribute("href", CALL);
     await expect(fallback(page)).toHaveAttribute("data-track", "intro_fallback_book_call");
 
@@ -129,6 +129,7 @@ test.describe("/intro", () => {
     expect(src?.split("?")[0]).toBe(CALL);
     expect(query(src)).toEqual([
       ["hide_gdpr_banner", "1"],
+      ["hide_event_type_details", "1"],
       ["utm_source", "linkedin"],
       ["utm_medium", "social"],
     ]);
@@ -138,7 +139,7 @@ test.describe("/intro", () => {
     await page.getByRole("button", { name: "Your privacy choices" }).click();
     await expect(page.getByText("Tracking off on this device")).toBeVisible();
     await expect(calendar(page)).toHaveCount(1);
-    await expect(calendar(page)).toHaveAttribute("src", `${CALL}?hide_gdpr_banner=1`);
+    await expect(calendar(page)).toHaveAttribute("src", `${CALL}?hide_gdpr_banner=1&hide_event_type_details=1`);
     await expect(fallback(page)).toHaveAttribute("href", CALL);
     // The tags leave the address bar too, so Calendly's script finds none there to copy.
     expect(page.url()).not.toContain("utm_");
@@ -185,7 +186,7 @@ test.describe("general 'Book a call' buttons", () => {
     await page.locator('#hero a[data-track="hero_book_call"]').click();
     await expect(page).toHaveURL(/\/intro$/, { timeout: 30_000 });
     expect(await page.evaluate(() => (window as unknown as { __sameDocument?: boolean }).__sameDocument)).toBe(true);
-    await expect(calendar(page)).toHaveAttribute("src", `${CALL}?hide_gdpr_banner=1`);
+    await expect(calendar(page)).toHaveAttribute("src", `${CALL}?hide_gdpr_banner=1&hide_event_type_details=1`);
   });
 
 });

@@ -11,7 +11,7 @@ import { CalendlyInline } from "./CalendlyInline";
 const WIDGET_SRC = "https://assets.calendly.com/assets/external/widget.js";
 const CALL = "https://calendly.com/sarisari/30min";
 const AUDIT = "https://calendly.com/sarisari/the-audit";
-const EMBED = "hide_gdpr_banner=1";
+const EMBED = "hide_gdpr_banner=1&hide_event_type_details=1";
 
 type InitOptions = { url: string; parentElement: HTMLElement } & Record<string, unknown>;
 
