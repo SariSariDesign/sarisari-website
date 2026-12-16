@@ -820,6 +820,12 @@ export const intro = {
   fallbackLink: "Open it in Calendly.",
   /** The whole fallback sentence, for tests and screen readers. */
   fallback: "Calendar not loading? Open it in Calendly.",
+  /**
+   * Quiet secondary link under the calendar to the Say Hello form on /contact (booking stays primary).
+   * "Say Hello" is the approved simplified variant (the footer's label), not a verbatim restoration
+   * of the original design copy. ⚠️ Pam reviews placement; founders may edit.
+   */
+  contactLink: { label: "Say Hello", href: "/contact#hello-h", track: "intro_contact_form" },
   loading: "Loading the calendar…",
   failed: "The calendar didn’t load. Use the link below to open it in Calendly.", // ⚠️ drafted
 };

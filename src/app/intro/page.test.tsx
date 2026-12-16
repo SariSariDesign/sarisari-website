@@ -90,6 +90,38 @@ describe("/intro", () => {
     expect(fallback(doc).getAttribute("data-track")).toBe("intro_fallback_book_call");
   });
 
+  describe("secondary contact-form link", () => {
+    const contactLink = (doc: Document) => doc.querySelector<HTMLAnchorElement>("main a[data-track='intro_contact_form']");
+
+    it.each([
+      ["the default calendar", undefined],
+      ["an offer's calendar", { offer: "the-audit" }],
+    ])("is a same-tab 'Say Hello' link to the contact form, in main, for %s", async (_name, search) => {
+      const link = contactLink(await page(search));
+      expect(link).not.toBeNull();
+      expect(link?.textContent?.trim()).toBe(intro.contactLink.label);
+      expect(link?.textContent?.trim()).toBe("Say Hello");
+      expect(link?.getAttribute("href")).toBe("/contact#hello-h");
+      expect(link?.getAttribute("href")).toBe(intro.contactLink.href);
+      expect(link?.hasAttribute("target")).toBe(false);
+    });
+
+    it("sits after the calendar fallback and before 'What to expect'", async () => {
+      const doc = await page();
+      const link = contactLink(doc)!;
+      const expectHeading = [...doc.querySelectorAll("h2")].find((h) => h.textContent === intro.expectHeading)!;
+      const after = (a: Node, b: Node) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(after(fallback(doc), link)).toBe(true);
+      expect(after(link, expectHeading)).toBe(true);
+    });
+
+    it("is the quiet ghost link, not a filled button", async () => {
+      const link = contactLink(await page())!;
+      expect(link.className).toContain("text-primary-400");
+      expect(link.className).not.toContain("bg-primary");
+    });
+  });
+
   it("has one canonical, /intro, whatever the query string", () => {
     expect(metadata.alternates?.canonical).toBe("/intro");
     expect(metadata.title).toBe(intro.meta.title);

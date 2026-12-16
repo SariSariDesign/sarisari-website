@@ -120,6 +120,32 @@ test.describe("/intro", () => {
     }
   });
 
+  for (const [name, path] of [
+    ["default calendar", "/intro"],
+    ["offer-specific calendar", "/intro?offer=the-audit"],
+  ] as const) {
+    test(`${name}: a quiet 'Say Hello' link in main goes to the contact form in the same tab`, async ({ page }) => {
+      await page.goto(path);
+      const link = page.getByRole("main").getByRole("link", { name: "Say Hello" });
+      await expect(link).toHaveCount(1);
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute("href", "/contact#hello-h");
+      await expect(link).toHaveAttribute("data-track", "intro_contact_form");
+      await expect(link).not.toHaveAttribute("target");
+      // Booking stays primary: the calendar and its fallback come first, then this link, then "What to expect".
+      const y = async (l: ReturnType<Page["locator"]>) => (await l.boundingBox())!.y;
+      expect(await y(fallback(page))).toBeLessThan(await y(link));
+      expect(await y(link)).toBeLessThan(await y(page.getByRole("heading", { level: 2, name: "What to expect" })));
+      await expectNoSeriousA11yViolations(page);
+    });
+  }
+
+  test("the 'Say Hello' destination exists: /contact has the form under #hello-h", async ({ page }) => {
+    await page.goto("/contact#hello-h");
+    await expect(page.locator("#hello-h")).toHaveCount(1);
+    await expect(page.locator('section[aria-labelledby="hello-h"] form')).toHaveCount(1);
+  });
+
   test("a tagged landing books with its UTM tags only, and the opt-out restarts the calendar without them", async ({
     page,
   }) => {

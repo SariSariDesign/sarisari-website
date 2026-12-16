@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { Button } from "@/components/Button";
 import { CalendlyInline } from "@/components/CalendlyInline";
 import { FooterCta } from "@/components/FooterCta";
 import { JsonLd } from "@/components/JsonLd";
@@ -18,7 +19,8 @@ type Props = { searchParams?: Promise<Record<string, string | string[] | undefin
 /**
  * The on-site booking page: every general "Book a call" lands here, in the same tab.
  * `?offer=<slug>` shows that offer's calendar; anything else shows the 30-minute intro call.
- * Distraction-free: a logo-only header and no closing band, so the calendar is the one action.
+ * Distraction-free: a logo-only header and no closing band. Booking is the primary action; a quiet
+ * "Say Hello" link to the contact form sits below the calendar (the approved simplified label).
  */
 export default async function IntroPage({ searchParams }: Props) {
   const offer = resolveOffer((await searchParams)?.offer);
@@ -55,6 +57,13 @@ export default async function IntroPage({ searchParams }: Props) {
           <div className="mt-6 md:mt-10">
             {/* Keyed: a different offer is a different calendar, started from scratch. */}
             <CalendlyInline key={offer} offer={offer} />
+          </div>
+
+          {/* Secondary, after the calendar and its Calendly fallback: the Say Hello form on /contact. */}
+          <div className="mt-6 flex justify-center">
+            <Button variant="ghost" href={intro.contactLink.href} track={intro.contactLink.track}>
+              {intro.contactLink.label}
+            </Button>
           </div>
 
           <h2 id="expect-h" className="mt-12 font-brand text-display-s text-neutral-1000 md:mt-16">

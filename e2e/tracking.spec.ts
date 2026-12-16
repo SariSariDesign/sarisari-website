@@ -70,6 +70,26 @@ test("clicking a CTA pushes exactly one cta_clicked with its data-track label", 
   expect(clicks).toEqual([{ event: "cta_clicked", cta_label: "hero_book_call" }]); // the label only
 });
 
+test("the /intro 'Say Hello' link pushes exactly one cta_clicked, and submits nothing", async ({ page, context }) => {
+  // No live calls: Calendly is aborted, and any write to the contact API fails the test.
+  await context.route(/^https:\/\/([a-z0-9-]+\.)*calendly\.com\//, (route) => route.abort());
+  const writes: string[] = [];
+  page.on("request", (r) => {
+    if (new URL(r.url()).pathname.startsWith("/api/") && r.method() !== "GET") writes.push(`${r.method()} ${r.url()}`);
+  });
+
+  await page.goto("/intro");
+  await expect.poll(() => page.evaluate(() => window.sessionStorage.getItem("ss_journey"))).not.toBeNull();
+  await page.evaluate(() => ((window as unknown as { __sameDocument?: boolean }).__sameDocument = true));
+  await page.getByRole("main").getByRole("link", { name: "Say Hello" }).click();
+  await expect(page).toHaveURL(/\/contact#hello-h$/, { timeout: 30_000 });
+  expect(await page.evaluate(() => (window as unknown as { __sameDocument?: boolean }).__sameDocument)).toBe(true);
+
+  const clicks = (await layer(page)).filter((e) => (e as { event?: string }).event === "cta_clicked");
+  expect(clicks).toEqual([{ event: "cta_clicked", cta_label: "intro_contact_form" }]);
+  expect(writes).toEqual([]);
+});
+
 test("the visitor journey records in-site navigation, and the privacy opt-out deletes it", async ({ page }) => {
   type Journey = { v: number; events: { t: string; p?: string; l?: string; at: number }[] } | null;
   const journey = () =>
