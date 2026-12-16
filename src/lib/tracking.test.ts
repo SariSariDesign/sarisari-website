@@ -4,10 +4,12 @@ import {
   CONSENT_DENIED_REGIONS,
   GTM_ID,
   PRIVACY_CHOICE_KEY,
+  ctaClickEvent,
   ctaTrack,
   isProductionHost,
   optOutOfTracking,
   resetBookingGuardForTests,
+  resetConsentForTests,
   runTrackingBoot,
   trackBookingOnce,
   trackingBootScript,
@@ -206,6 +208,37 @@ describe("booking_success dedupe", () => {
     trackBookingOnce("the-audit", "", 0);
     trackBookingOnce("design-plus", "", 0);
     expect(bookings().map((e) => e.booking_type)).toEqual(["the-audit", "design-plus"]);
+  });
+});
+
+describe("cta_clicked", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    resetConsentForTests();
+    (window as unknown as { dataLayer?: unknown[] }).dataLayer = [];
+  });
+  afterEach(() => resetConsentForTests());
+
+  it("fires with the label, and nothing else", () => {
+    expect(ctaClickEvent("hero_book_call")).toEqual({ event: "cta_clicked", cta_label: "hero_book_call" });
+  });
+
+  it("returns null once the visitor has opted out", () => {
+    optOutOfTracking();
+    expect(ctaClickEvent("hero_book_call")).toBeNull();
+  });
+
+  it("returns null for a visitor who opted out on an earlier page", () => {
+    localStorage.setItem(PRIVACY_CHOICE_KEY, "denied");
+    expect(ctaClickEvent("hero_book_call")).toBeNull();
+  });
+
+  it("returns null for the privacy-choices button's own label", () => {
+    expect(ctaClickEvent("footer_privacy_choices")).toBeNull();
+  });
+
+  it.each([undefined, null, "", "Bad Label", "a@b.com", "x".repeat(65)])("returns null for a missing or malformed label: %s", (label) => {
+    expect(ctaClickEvent(label)).toBeNull();
   });
 });
 

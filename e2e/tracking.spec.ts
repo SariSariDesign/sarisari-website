@@ -55,6 +55,21 @@ test("main CTAs carry stable data-track labels", async ({ page }) => {
   await expect(page.locator('[data-track="pricing_book_audit"]')).toHaveCount(1);
 });
 
+test("clicking a CTA pushes exactly one cta_clicked with its data-track label", async ({ page }) => {
+  await page.goto("/");
+  // Interactive once the journey recorder (which owns the click listener) has run.
+  await expect.poll(() => page.evaluate(() => window.sessionStorage.getItem("ss_journey"))).not.toBeNull();
+
+  // The hero CTA is an in-site link: the page is swapped without a reload, so the dataLayer survives.
+  await page.evaluate(() => ((window as unknown as { __sameDocument?: boolean }).__sameDocument = true));
+  await page.locator('#hero [data-track="hero_book_call"]').click();
+  await expect(page).toHaveURL(/\/intro$/, { timeout: 30_000 });
+  expect(await page.evaluate(() => (window as unknown as { __sameDocument?: boolean }).__sameDocument)).toBe(true);
+
+  const clicks = (await layer(page)).filter((e) => (e as { event?: string }).event === "cta_clicked");
+  expect(clicks).toEqual([{ event: "cta_clicked", cta_label: "hero_book_call" }]); // the label only
+});
+
 test("the visitor journey records in-site navigation, and the privacy opt-out deletes it", async ({ page }) => {
   type Journey = { v: number; events: { t: string; p?: string; l?: string; at: number }[] } | null;
   const journey = () =>
