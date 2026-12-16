@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { CalendlyInline } from "@/components/CalendlyInline";
 import { FooterCta } from "@/components/FooterCta";
 import { JsonLd } from "@/components/JsonLd";
 import { LogoHeader } from "@/components/LogoHeader";
 import { Marquee } from "@/components/Marquee";
-import { PageHeader } from "@/components/PageHeader";
 import { Section } from "@/components/Section";
 import { hero, intro } from "@/content/site";
 import { resolveOffer } from "@/lib/booking";
@@ -28,22 +28,43 @@ export default async function IntroPage({ searchParams }: Props) {
       <LogoHeader />
       <main>
         <Section className="bg-neutral-100">
-          <PageHeader eyebrow={intro.eyebrow} title={intro.title} intro={intro.subhead} />
-          <p className="cols-8 mt-4 text-body text-neutral-700">{intro.who}</p>
+          {/* Centered and stacked: who the call is with, then what it is for. */}
+          <div className="mx-auto flex flex-col items-center gap-4 text-center">
+            <Image
+              src={intro.host.photo}
+              alt={intro.host.name}
+              width={96}
+              height={96}
+              sizes="(min-width: 768px) 96px, 64px"
+              priority
+              className="size-16 rounded-full object-cover md:size-24"
+            />
+            <p className="ds-label text-label text-neutral-700">{intro.eyebrow}</p>
+            {/*
+              "Tell us what you're building," and "building, or where it's stuck." are the same
+              width to within a pixel, so text-balance alone breaks before or after "building,"
+              depending on the viewport. The 4px negative indent shortens the first line just
+              enough that the break always lands after "building," when the title is two lines.
+            */}
+            <h1 className="mx-auto max-w-4xl -indent-1 text-balance font-brand text-display-m text-neutral-1000">
+              {intro.title}
+            </h1>
+            <p className="mx-auto text-body text-neutral-700">{intro.subhead}</p>
+          </div>
 
-          <div className="mt-10">
+          <div className="mt-6 md:mt-10">
             {/* Keyed: a different offer is a different calendar, started from scratch. */}
             <CalendlyInline key={offer} offer={offer} />
           </div>
 
-          <h2 id="expect-h" className="mt-16 text-heading-l text-neutral-1000">
+          <h2 id="expect-h" className="mt-12 font-brand text-display-s text-neutral-1000 md:mt-16">
             {intro.expectHeading}
           </h2>
           <ul aria-labelledby="expect-h" className="mt-6 grid grid-cols-4 gap-4 md:grid-cols-8 lg:grid-cols-12">
             {intro.expect.map((item, i) => (
               <li
                 key={item.title}
-                className="col-span-4 flex flex-col gap-3 rounded border border-neutral-300 bg-white p-8"
+                className="col-span-4 flex flex-col gap-3 rounded border border-neutral-300 bg-white p-6 md:p-8"
               >
                 <span aria-hidden className="ds-label text-label text-neutral-700">
                   {String(i + 1).padStart(2, "0")}
@@ -54,7 +75,7 @@ export default async function IntroPage({ searchParams }: Props) {
             ))}
           </ul>
 
-          <h2 className="mt-16 text-heading-m text-neutral-1000">{intro.proofHeading}</h2>
+          <h2 className="mt-12 font-brand text-display-s text-neutral-1000 md:mt-16">{intro.proofHeading}</h2>
           <Marquee items={hero.marquee.logos} className="mt-6" />
         </Section>
       </main>

@@ -27,7 +27,12 @@ describe("/intro", () => {
     expect(doc.querySelectorAll("h1")).toHaveLength(1);
     expect(doc.querySelector("h1")?.textContent).toBe(intro.title);
     const text = doc.body.textContent ?? "";
-    for (const copy of [intro.eyebrow, intro.subhead, intro.who]) expect(text).toContain(copy);
+    for (const copy of [intro.eyebrow, intro.subhead]) expect(text).toContain(copy);
+    expect(text).toContain("Book a 30-minute call with Zach");
+    expect(text).toContain("We'll help you map the right scope, timeline, and next steps.");
+    const headshot = doc.querySelector('main img[alt="Zach Chaco"]');
+    expect(headshot).not.toBeNull();
+    expect(headshot?.getAttribute("src")).toContain("zach-chaco.jpg");
   });
 
   it("lists three things to expect, as cards under their own heading", async () => {

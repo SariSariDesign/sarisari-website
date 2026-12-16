@@ -76,7 +76,9 @@ test.describe("/intro", () => {
     await page.goto("/intro");
     await expectLogoOnlyHeader(page);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByText("You'll talk with Zach Chaco, Sari Sari's CEO and co-founder.")).toBeVisible();
+    await expect(page.getByRole("img", { name: "Zach Chaco" })).toBeVisible();
+    await expect(page.getByText("Book a 30-minute call with Zach")).toBeVisible();
+    await expect(page.getByText("We'll help you map the right scope, timeline, and next steps.")).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "What to expect" })).toBeVisible();
     await expect(page.getByRole("list", { name: "What to expect" }).getByRole("listitem")).toHaveCount(3);
     await expect(page.locator("main h3")).toHaveCount(3);

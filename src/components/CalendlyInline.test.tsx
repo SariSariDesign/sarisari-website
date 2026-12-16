@@ -147,10 +147,12 @@ describe("CalendlyInline: loading the calendar", () => {
     expect(initInlineWidget.mock.calls[0][0].url).toBe(`${url}?${EMBED}`);
   });
 
-  it("passes Calendly the URL and the parent only: no prefill, no visitor data", () => {
+  it("passes Calendly the URL, the parent and the resize flag only: no prefill, no visitor data", () => {
     calendlyLoaded();
     mount();
-    expect(Object.keys(initInlineWidget.mock.calls[0][0]).sort()).toEqual(["parentElement", "url"]);
+    expect(Object.keys(initInlineWidget.mock.calls[0][0]).sort()).toEqual(["parentElement", "resize", "url"]);
+    // The embed sizes itself to its content, so it can grow on a phone.
+    expect(initInlineWidget.mock.calls[0][0].resize).toBe(true);
   });
 
   it("says so, keeps the fallback link and does not throw when the script fails to load", () => {

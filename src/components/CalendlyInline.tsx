@@ -9,7 +9,7 @@ import { ctaTrack, hasOptedOut, onOptOut } from "@/lib/tracking";
 declare global {
   interface Window {
     /** Calendly's embed API, defined by its widget.js. Only the one call this site makes. */
-    Calendly?: { initInlineWidget(options: { url: string; parentElement: HTMLElement }): void };
+    Calendly?: { initInlineWidget(options: { url: string; parentElement: HTMLElement; resize?: boolean }): void };
   }
 }
 
@@ -154,7 +154,7 @@ export function CalendlyInline({
       try {
         clear();
         const started = startWithCleanAddress(
-          () => calendly.initInlineWidget({ url, parentElement: container }),
+          () => calendly.initInlineWidget({ url, parentElement: container, resize: true }),
           !hasOptedOut(),
         );
         if (!started) return setStatus("failed");
@@ -219,7 +219,7 @@ export function CalendlyInline({
       <div
         ref={parent}
         className={`calendly-inline-widget w-full rounded border border-neutral-300 bg-white ${
-          status === "failed" ? "" : "h-[720px] min-h-[720px]"
+          status === "failed" ? "" : "min-h-[560px] md:h-[720px]"
         }`}
         data-auto-load="false"
         aria-busy={status === "loading"}
@@ -235,7 +235,7 @@ export function CalendlyInline({
         target="_blank"
         rel="noopener noreferrer"
         data-track={ctaTrack("intro_fallback", calendlyUrl)}
-        className="self-start text-body-s text-primary-400 underline"
+        className="self-start text-body-s text-neutral-700 underline underline-offset-2"
       >
         {intro.fallback}
       </a>
