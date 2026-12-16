@@ -10,11 +10,23 @@ import { JourneyRecorder } from "./JourneyRecorder";
 const route = vi.hoisted(() => ({ pathname: "/" as string | null }));
 vi.mock("next/navigation", () => ({ usePathname: () => route.pathname }));
 
+// PostHog isn't running in a unit test; the test decides whether it counts as initialised.
+const ph = vi.hoisted(() => ({ __loaded: false, capture: vi.fn() }));
+vi.mock("posthog-js", () => ({ default: ph }));
+
 const steps = () => readJourney().map((e) => (e.t === "page" ? e.p : e.l));
+/** The `cta_clicked` entries pushed to the dataLayer, in order. */
+const ctaClicks = () =>
+  ((window as unknown as { dataLayer?: unknown[] }).dataLayer ?? []).filter(
+    (e) => (e as { event?: string }).event === "cta_clicked",
+  );
 
 function page() {
   return (
     <StrictMode>
+      <a data-track="hero_book_call" data-testid="hero" href="#y">
+        Book a call
+      </a>
       <a data-track="nav_book_call" href="#x">
         <span>
           Book a call <svg data-testid="icon" aria-hidden />
@@ -46,6 +58,8 @@ beforeEach(() => {
   resetJourneyForTests();
   (window as unknown as { dataLayer?: unknown[] }).dataLayer = [];
   route.pathname = "/";
+  ph.__loaded = false;
+  ph.capture.mockReset();
 });
 
 describe("JourneyRecorder", () => {
@@ -144,5 +158,77 @@ describe("JourneyRecorder", () => {
     fireEvent.click(outside);
     outside.remove();
     expect(steps()).toEqual(["/"]);
+  });
+});
+
+describe("JourneyRecorder cta_clicked", () => {
+  const HERO = { event: "cta_clicked", cta_label: "hero_book_call" };
+  const hero = (view: ReturnType<typeof render>) => view.getByTestId("hero");
+
+  it("pushes the label of a clicked CTA to the dataLayer, once, even under Strict Mode", () => {
+    const view = render(page());
+    fireEvent.click(hero(view));
+    expect((window as unknown as { dataLayer: unknown[] }).dataLayer).toEqual([HERO]);
+  });
+
+  it("pushes once per click, and still once each after a re-render", () => {
+    const view = render(page());
+    fireEvent.click(hero(view));
+    view.rerender(page());
+    fireEvent.click(view.getByTestId("icon"));
+    expect(ctaClicks()).toEqual([HERO, { event: "cta_clicked", cta_label: "nav_book_call" }]);
+  });
+
+  it("pushes nothing for a click on an unlabelled element", () => {
+    const view = render(page());
+    fireEvent.click(view.getByTestId("plain"));
+    fireEvent.click(view.getByTestId("email"));
+    expect((window as unknown as { dataLayer: unknown[] }).dataLayer).toEqual([]);
+  });
+
+  it("pushes nothing after the visitor opts out", () => {
+    ph.__loaded = true;
+    const view = render(page());
+    optOutOfTracking();
+    fireEvent.click(hero(view));
+    expect(ctaClicks()).toEqual([]);
+    expect(ph.capture).not.toHaveBeenCalled();
+  });
+
+  it("sends exactly the clicks the journey records: not the privacy button, not a malformed label", () => {
+    ph.__loaded = true;
+    const view = render(page());
+    fireEvent.click(view.getByRole("button", { name: "Your privacy choices" }));
+    fireEvent.click(view.getByRole("button", { name: "Bad" }));
+    fireEvent.click(hero(view));
+    expect(ctaClicks()).toEqual([HERO]);
+    expect(steps()).toEqual(["/", "hero_book_call"]);
+    expect(ph.capture.mock.calls).toEqual([["cta_clicked", { cta_label: "hero_book_call" }]]);
+  });
+
+  it("captures the same payload in PostHog when it is initialised", () => {
+    ph.__loaded = true;
+    const view = render(page());
+    fireEvent.click(hero(view));
+    expect(ph.capture).toHaveBeenCalledTimes(1);
+    expect(ph.capture).toHaveBeenCalledWith("cta_clicked", { cta_label: "hero_book_call" });
+  });
+
+  it("skips PostHog when it is not initialised, and still pushes to the dataLayer", () => {
+    const view = render(page());
+    fireEvent.click(hero(view));
+    expect(ph.capture).not.toHaveBeenCalled();
+    expect(ctaClicks()).toEqual([HERO]);
+  });
+
+  it("a PostHog failure does not stop the click being recorded or pushed", () => {
+    ph.__loaded = true;
+    ph.capture.mockImplementation(() => {
+      throw new Error("posthog down");
+    });
+    const view = render(page());
+    expect(() => fireEvent.click(hero(view))).not.toThrow();
+    expect(ctaClicks()).toEqual([HERO]);
+    expect(steps()).toEqual(["/", "hero_book_call"]);
   });
 });

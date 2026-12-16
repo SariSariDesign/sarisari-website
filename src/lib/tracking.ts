@@ -5,7 +5,8 @@
  * 2. A visitor's "Your privacy choices" opt-out, remembered in localStorage and re-applied
  *    on every page load before GTM loads.
  * 3. Google Tag Manager loads only on the production hostnames.
- * 4. dataLayer events the site pushes itself: `generate_lead` and `booking_success`.
+ * 4. dataLayer events the site pushes itself: `generate_lead`, `booking_success` and
+ *    `cta_clicked` (a click on a `data-track` element; the label only).
  *
  * Items 1–3 run as one inline <script> at the top of <head> (see `trackingBootScript`).
  * It decides at runtime in the browser from `location.hostname`, not at build time or during
@@ -195,6 +196,25 @@ export function resetConsentForTests() {
 /** `generate_lead` for a form that the server confirmed. No personal data: form id only. */
 export function trackLead(formId: string) {
   pushEvent("generate_lead", { form_id: formId });
+}
+
+// The opt-out button's own label and the shape of a well-formed label. Both mirror lib/journey
+// (which imports this module, so they can't be imported from there); JourneyRecorder.test
+// checks the two agree: a click that isn't recorded in the journey isn't sent either.
+const PRIVACY_CHOICES_LABEL = "footer_privacy_choices";
+const TRACK_LABEL = /^[a-z0-9_]{1,64}$/;
+
+export type CtaClickEvent = { event: "cta_clicked"; cta_label: string };
+
+/**
+ * What to send for a click on a `data-track` element, or `null` to send nothing: no label, a
+ * malformed one, the privacy-choices button itself, or a visitor who opted out.
+ * No personal data: the label only, never link text, an href or an input value.
+ */
+export function ctaClickEvent(label: string | null | undefined): CtaClickEvent | null {
+  if (typeof label !== "string" || !TRACK_LABEL.test(label)) return null;
+  if (label === PRIVACY_CHOICES_LABEL || hasOptedOut()) return null;
+  return { event: "cta_clicked", cta_label: label };
 }
 
 /** Stable data-track suffix from an offer anchor id: "offer-design-plus" → "design_plus". */
