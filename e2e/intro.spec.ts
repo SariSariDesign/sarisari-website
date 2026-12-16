@@ -78,12 +78,12 @@ test.describe("/intro", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByRole("img", { name: "Zach Chaco" })).toBeVisible();
     await expect(page.getByText("Book a 30-minute call with Zach")).toBeVisible();
-    await expect(page.getByText("We'll help you map the right scope, timeline, and next steps.")).toBeVisible();
+    await expect(page.getByText("We’ll help you map the right scope, timeline, and next steps.")).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "What to expect" })).toBeVisible();
     await expect(page.getByRole("list", { name: "What to expect" }).getByRole("listitem")).toHaveCount(3);
     await expect(page.locator("main h3")).toHaveCount(3);
     for (const card of await page.locator("main h3").all()) await expect(card).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2, name: "Teams we've worked with" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Teams we’ve worked with" })).toBeVisible();
     await expect(page.locator("main .marquee-track")).toBeVisible();
     // No closing band: the calendar is the page's one action.
     await expect(page.locator("#cta-h")).toHaveCount(0);

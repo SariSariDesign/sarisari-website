@@ -793,35 +793,35 @@ export const intro = {
   meta: {
     title: "Book an intro call",
     description:
-      "Book a 30-minute intro call with Sari Sari Design. Tell us what you're building, or where it's stuck, and we'll tell you what we'd change first.",
+      "Book a 30-minute intro call with Sari Sari Design. Tell us what you’re building, or where it’s stuck, and we’ll tell you what we’d change first.",
   },
   /** Zach's headshot, above the eyebrow. */
   host: { name: "Zach Chaco", photo: "/team/zach-chaco.jpg" },
   eyebrow: "Book a 30-minute call with Zach",
-  title: "Tell us what you're building, or\u00a0where it's stuck.",
-  subhead: "We'll help you map the right scope, timeline, and next steps.",
+  title: "Tell us what you’re building, or\u00a0where it’s stuck.",
+  subhead: "We’ll help you map the right scope, timeline, and next steps.",
   expectHeading: "What to expect",
   expect: [
     {
-      title: "Tell us what you're building",
-      body: "Where it's stuck, or what you want to change first. A link to your product helps.",
+      title: "Tell us what you’re building",
+      body: "Where it’s stuck, or what you want to change first. A link to your product helps.",
     },
     {
-      title: "We tell you what we'd change first",
+      title: "We tell you what we’d change first",
       body: "You leave with our read on the highest-impact fix, whether or not you work with us.",
     },
     {
-      title: "Decide if we're the right team",
-      body: "If it fits, we'll propose the smallest engagement that fixes it: an Audit, a Diagnostic, or a retainer.",
+      title: "Decide if we’re the right team",
+      body: "If it fits, we’ll propose the smallest engagement that fixes it: an Audit, a Diagnostic, or a retainer.",
     },
   ],
-  proofHeading: "Teams we've worked with",
+  proofHeading: "Teams we’ve worked with",
   fallbackLead: "Calendar not loading?",
   fallbackLink: "Open it in Calendly.",
   /** The whole fallback sentence, for tests and screen readers. */
   fallback: "Calendar not loading? Open it in Calendly.",
   loading: "Loading the calendar…",
-  failed: "The calendar didn't load. Use the link below to open it in Calendly.", // ⚠️ drafted
+  failed: "The calendar didn’t load. Use the link below to open it in Calendly.", // ⚠️ drafted
 };
 
 /**

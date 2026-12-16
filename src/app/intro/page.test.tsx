@@ -29,7 +29,7 @@ describe("/intro", () => {
     const text = doc.body.textContent ?? "";
     for (const copy of [intro.eyebrow, intro.subhead]) expect(text).toContain(copy);
     expect(text).toContain("Book a 30-minute call with Zach");
-    expect(text).toContain("We'll help you map the right scope, timeline, and next steps.");
+    expect(text).toContain("We’ll help you map the right scope, timeline, and next steps.");
     const headshot = doc.querySelector('main img[alt="Zach Chaco"]');
     expect(headshot).not.toBeNull();
     expect(headshot?.getAttribute("src")).toContain("zach-chaco.jpg");
