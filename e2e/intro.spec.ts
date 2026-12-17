@@ -124,10 +124,15 @@ test.describe("/intro", () => {
     ["default calendar", "/intro"],
     ["offer-specific calendar", "/intro?offer=the-audit"],
   ] as const) {
-    test(`${name}: a quiet 'Say Hello' link in main goes to the contact form in the same tab`, async ({ page }) => {
+    test(`${name}: a quiet 'Shoot us an email' link in main goes to the contact form in the same tab`, async ({
+      page,
+    }) => {
       await page.goto(path);
-      const link = page.getByRole("main").getByRole("link", { name: "Say Hello" });
+      const link = page.getByRole("main").getByRole("link", { name: "Shoot us an email" });
       await expect(link).toHaveCount(1);
+      await expect(page.getByRole("main")).toContainText(
+        "Not ready for a call? Shoot us an email and we’ll get back to you within 1 business day.",
+      );
       await expect(link).toBeVisible();
       await expect(link).toHaveAttribute("href", "/contact#hello-h");
       await expect(link).toHaveAttribute("data-track", "intro_contact_form");
@@ -140,7 +145,7 @@ test.describe("/intro", () => {
     });
   }
 
-  test("the 'Say Hello' destination exists: /contact has the form under #hello-h", async ({ page }) => {
+  test("the contact-link destination exists: /contact has the form under #hello-h", async ({ page }) => {
     await page.goto("/contact#hello-h");
     await expect(page.locator("#hello-h")).toHaveCount(1);
     await expect(page.locator('section[aria-labelledby="hello-h"] form')).toHaveCount(1);

@@ -70,7 +70,7 @@ test("clicking a CTA pushes exactly one cta_clicked with its data-track label", 
   expect(clicks).toEqual([{ event: "cta_clicked", cta_label: "hero_book_call" }]); // the label only
 });
 
-test("the /intro 'Say Hello' link pushes exactly one cta_clicked, and submits nothing", async ({ page, context }) => {
+test("the /intro 'Shoot us an email' link pushes exactly one cta_clicked, and submits nothing", async ({ page, context }) => {
   // No live calls: Calendly is aborted, and any write to the contact API fails the test.
   await context.route(/^https:\/\/([a-z0-9-]+\.)*calendly\.com\//, (route) => route.abort());
   const writes: string[] = [];
@@ -81,7 +81,10 @@ test("the /intro 'Say Hello' link pushes exactly one cta_clicked, and submits no
   await page.goto("/intro");
   await expect.poll(() => page.evaluate(() => window.sessionStorage.getItem("ss_journey"))).not.toBeNull();
   await page.evaluate(() => ((window as unknown as { __sameDocument?: boolean }).__sameDocument = true));
-  await page.getByRole("main").getByRole("link", { name: "Say Hello" }).click();
+  await expect(page.getByRole("main")).toContainText(
+    "Not ready for a call? Shoot us an email and we’ll get back to you within 1 business day.",
+  );
+  await page.getByRole("main").getByRole("link", { name: "Shoot us an email" }).click();
   await expect(page).toHaveURL(/\/contact#hello-h$/, { timeout: 30_000 });
   expect(await page.evaluate(() => (window as unknown as { __sameDocument?: boolean }).__sameDocument)).toBe(true);
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Button } from "@/components/Button";
+import Link from "next/link";
 import { CalendlyInline } from "@/components/CalendlyInline";
 import { FooterCta } from "@/components/FooterCta";
 import { JsonLd } from "@/components/JsonLd";
@@ -20,7 +20,7 @@ type Props = { searchParams?: Promise<Record<string, string | string[] | undefin
  * The on-site booking page: every general "Book a call" lands here, in the same tab.
  * `?offer=<slug>` shows that offer's calendar; anything else shows the 30-minute intro call.
  * Distraction-free: a logo-only header and no closing band. Booking is the primary action; a quiet
- * "Say Hello" link to the contact form sits below the calendar (the approved simplified label).
+ * sentence under the calendar ("Not ready for a call? Shoot us an email…") links to the contact form.
  */
 export default async function IntroPage({ searchParams }: Props) {
   const offer = resolveOffer((await searchParams)?.offer);
@@ -59,12 +59,18 @@ export default async function IntroPage({ searchParams }: Props) {
             <CalendlyInline key={offer} offer={offer} />
           </div>
 
-          {/* Secondary, after the calendar and its Calendly fallback: the Say Hello form on /contact. */}
-          <div className="mt-6 flex justify-center">
-            <Button variant="ghost" href={intro.contactLink.href} track={intro.contactLink.track}>
+          {/* Secondary, after the calendar and its Calendly fallback: one quiet sentence, its link goes to the contact form. */}
+          <p className="mt-6 text-center text-body-s text-neutral-700 text-pretty">
+            {intro.contactLink.before}
+            <Link
+              href={intro.contactLink.href}
+              data-track={intro.contactLink.track}
+              className="underline underline-offset-2 hover:text-neutral-1000 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-300"
+            >
               {intro.contactLink.label}
-            </Button>
-          </div>
+            </Link>
+            {intro.contactLink.after}
+          </p>
 
           <h2 id="expect-h" className="mt-12 font-brand text-display-s text-neutral-1000 md:mt-16">
             {intro.expectHeading}

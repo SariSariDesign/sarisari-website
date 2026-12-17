@@ -821,11 +821,16 @@ export const intro = {
   /** The whole fallback sentence, for tests and screen readers. */
   fallback: "Calendar not loading? Open it in Calendly.",
   /**
-   * Quiet secondary link under the calendar to the Say Hello form on /contact (booking stays primary).
-   * "Say Hello" is the approved simplified variant (the footer's label), not a verbatim restoration
-   * of the original design copy. ⚠️ Pam reviews placement; founders may edit.
+   * Quiet secondary sentence under the calendar (booking stays primary). Only `label` is the link,
+   * to the contact form on /contact. Zach's wording (Dec 17).
    */
-  contactLink: { label: "Say Hello", href: "/contact#hello-h", track: "intro_contact_form" },
+  contactLink: {
+    before: "Not ready for a call? ",
+    label: "Shoot us an email",
+    after: " and we’ll get back to you within 1 business day.",
+    href: "/contact#hello-h",
+    track: "intro_contact_form",
+  },
   loading: "Loading the calendar…",
   failed: "The calendar didn’t load. Use the link below to open it in Calendly.", // ⚠️ drafted
 };
