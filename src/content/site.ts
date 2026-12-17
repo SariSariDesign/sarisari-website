@@ -820,6 +820,17 @@ export const intro = {
   fallbackLink: "Open it in Calendly.",
   /** The whole fallback sentence, for tests and screen readers. */
   fallback: "Calendar not loading? Open it in Calendly.",
+  /**
+   * Quiet secondary sentence under the calendar (booking stays primary). Only `label` is the link,
+   * to the contact form on /contact. Zach's wording (Dec 17).
+   */
+  contactLink: {
+    before: "Not ready for a call? ",
+    label: "Shoot us an email",
+    after: " and we’ll get back to you within 1 business day.",
+    href: "/contact#hello-h",
+    track: "intro_contact_form",
+  },
   loading: "Loading the calendar…",
   failed: "The calendar didn’t load. Use the link below to open it in Calendly.", // ⚠️ drafted
 };

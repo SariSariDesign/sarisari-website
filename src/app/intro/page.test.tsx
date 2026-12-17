@@ -90,6 +90,43 @@ describe("/intro", () => {
     expect(fallback(doc).getAttribute("data-track")).toBe("intro_fallback_book_call");
   });
 
+  describe("secondary contact-form link", () => {
+    const contactLink = (doc: Document) => doc.querySelector<HTMLAnchorElement>("main a[data-track='intro_contact_form']");
+
+    it.each([
+      ["the default calendar", undefined],
+      ["an offer's calendar", { offer: "the-audit" }],
+    ])("is a same-tab 'Shoot us an email' link to the contact form, in main, for %s", async (_name, search) => {
+      const doc = await page(search);
+      const link = contactLink(doc);
+      expect(link).not.toBeNull();
+      expect(link?.textContent?.trim()).toBe(intro.contactLink.label);
+      expect(link?.textContent?.trim()).toBe("Shoot us an email");
+      expect(doc.querySelector("main")?.textContent).toContain(
+        "Not ready for a call? Shoot us an email and we’ll get back to you within 1 business day.",
+      );
+      expect(link?.getAttribute("href")).toBe("/contact#hello-h");
+      expect(link?.getAttribute("href")).toBe(intro.contactLink.href);
+      expect(link?.hasAttribute("target")).toBe(false);
+    });
+
+    it("sits after the calendar fallback and before 'What to expect'", async () => {
+      const doc = await page();
+      const link = contactLink(doc)!;
+      const expectHeading = [...doc.querySelectorAll("h2")].find((h) => h.textContent === intro.expectHeading)!;
+      const after = (a: Node, b: Node) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(after(fallback(doc), link)).toBe(true);
+      expect(after(link, expectHeading)).toBe(true);
+    });
+
+    it("is an underlined inline link, not a filled button", async () => {
+      const link = contactLink(await page())!;
+      expect(link.className).toContain("underline");
+      expect(link.className).toContain("underline-offset-2");
+      expect(link.className).not.toContain("bg-primary");
+    });
+  });
+
   it("has one canonical, /intro, whatever the query string", () => {
     expect(metadata.alternates?.canonical).toBe("/intro");
     expect(metadata.title).toBe(intro.meta.title);
