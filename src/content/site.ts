@@ -474,7 +474,7 @@ export const homePricing = {
       id: "offer-design-partner",
       kicker: "Ongoing",
       name: "The Design Partner",
-      price: "Let's talk", // ⚠️ confirm: was $16,000/mo as Scale
+      price: "From $8,000/mo",
       bestFor: "Fast-moving teams that need ongoing support on an open roadmap.",
       includes: "A senior design and engineering team. Cancel anytime.",
       cta: { label: "Book a call", href: DESIGN_PARTNER_BOOKING_URL },
@@ -498,11 +498,11 @@ export const pricing = {
   headline: "No guesswork. One price.", // ⚠️ revisit: two retainer tiers now
   compare: { label: "Compare retainers", href: "/services/retainers" },
   retainer: {
-    id: "offer-scale",
-    price: "$16,000",
+    id: "offer-design-partner",
+    price: "From $8,000",
     period: "/ month",
     description:
-      "Product design expertise focused on getting you more customers that stay longer. Priced so you can move quickly. No long-term contracts.",
+      "Priced per proposal. Product design expertise focused on getting you more customers that stay longer. Priced so you can move quickly. No long-term contracts.",
     cta: { label: "Book an intro call", href: INTRO_URL },
     // `body` is optional: some features are a single line.
     features: [
@@ -696,8 +696,8 @@ export const thankYou = {
 /** /work index copy. */
 export const workIndex = {
   eyebrow: "Work",
-  title: "Product design that moved a number.", // ⚠️ drafted
-  intro: "Every study names the metric we were hired to move and what happened to it.", // ⚠️ drafted
+  title: "We only win when our clients do.",
+  intro: "We've shipped for 10+ teams across fintech, health and ecommerce. Here are the ones we're proudest of.",
 };
 
 /** /services overview: services list, two offer cards, a pricing summary, and an FAQ subset. */
@@ -709,10 +709,10 @@ export const servicesPage = {
   offersHeading: "Two ways to work with us",
   offers: [
     {
-      name: "Retainers",
+      name: "Design Partner",
       price: "From $8,000/mo",
-      body: "An embedded senior product team. Grow while you find fit; Scale when you're ready to move fast.",
-      cta: { label: "Compare retainers", href: "/services/retainers" },
+      body: "Priced per proposal. An embedded senior product team.",
+      cta: { label: "Learn about Design Partner", href: "/services/retainers" },
     },
     {
       name: "Activation Diagnostic",
@@ -735,25 +735,13 @@ export const servicesPage = {
   },
 };
 
-/** /services/retainers: Grow vs Scale. Scale is the existing retainer. */
+/** /services/retainers: the one Design Partner retainer, priced per proposal. */
 export const retainers = {
   eyebrow: "Retainers",
-  title: "Grow vs. Scale",
-  intro: "Same senior team, same rituals. The difference is how much we take on each month.", // ⚠️ drafted
+  title: "The Design Partner",
+  intro: "Ongoing design and dev on an open roadmap, month to month.",
   tiers: [
-    {
-      name: "Grow",
-      price: "$8,000",
-      period: "/ month",
-      description: "For teams finding fit: one focus area at a time, design-led.", // ⚠️ drafted
-      cta: { label: "Book an intro call", href: INTRO_URL },
-      features: [
-        { title: "20 hours of design expertise a month, available for all your needs." },
-        { title: "Weekly design and strategy calls." },
-        { title: "Spans web design, product design, brand and marketing support." },
-      ] as { title: string; body?: string }[],
-    },
-    { name: "Scale", ...pricing.retainer },
+    { name: "Design Partner", ...pricing.retainer },
   ],
 };
 
