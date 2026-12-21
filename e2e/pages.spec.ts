@@ -44,7 +44,7 @@ test.describe("/services", () => {
     await page.goto("/services");
     await expect(page.getByText("$6,000", { exact: true })).toBeVisible();
     await expect(page.getByText("From $8,000/mo", { exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: /compare retainers/i })).toHaveAttribute("href", "/services/retainers");
+    await expect(page.getByRole("link", { name: /learn about design partner/i })).toHaveAttribute("href", "/services/retainers");
     await expect(page.getByRole("link", { name: /learn about the diagnostic/i })).toHaveAttribute(
       "href",
       "/services/activation-diagnostic",
