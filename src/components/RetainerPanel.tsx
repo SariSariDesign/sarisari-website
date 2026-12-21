@@ -5,7 +5,7 @@ import { Button } from "./Button";
 export type Retainer = {
   /** Anchor the use-case buttons scroll to and highlight. */
   id?: string;
-  /** Tier name shown above the price (e.g. "Grow"); omitted on the homepage. */
+  /** Tier name shown above the price (e.g. "Design Partner"); omitted on the homepage. */
   name?: string;
   price: string;
   period: string;

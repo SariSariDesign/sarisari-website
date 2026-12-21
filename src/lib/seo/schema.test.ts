@@ -286,10 +286,10 @@ describe("service pages use the prices their page shows", () => {
     }
   });
 
-  it("/services: the Retainers card 'From $8,000/mo' is a monthly lower bound in the markup", () => {
-    const shown = servicesPage.offers.find((o) => o.name === "Retainers");
+  it("/services: the Design Partner card 'From $8,000/mo' is a monthly lower bound in the markup", () => {
+    const shown = servicesPage.offers.find((o) => o.name === "Design Partner");
     expect(shown?.price).toBe("From $8,000/mo"); // the copy the page shows (PR #41)
-    const card = nodesOfType<ServiceNode>("/services", "Service").find((c) => c.name === "Retainers");
+    const card = nodesOfType<ServiceNode>("/services", "Service").find((c) => c.name === "Design Partner");
     expect(card?.offers).toEqual({
       "@type": "AggregateOffer",
       lowPrice: 8000,

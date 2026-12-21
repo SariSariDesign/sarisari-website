@@ -59,7 +59,7 @@ describe("general 'book a call' buttons go to the on-site /intro page", () => {
     expect(pricing.retainer.cta.href).toBe("/intro");
     expect(pricing.offers.find((o) => o.name === "Build")?.cta.href).toBe("/intro");
     expect(faq.cta.href).toBe("/intro");
-    expect(retainers.tiers.map((t) => t.cta.href)).toEqual(["/intro", "/intro"]);
+    expect(retainers.tiers.map((t) => t.cta.href)).toEqual(["/intro"]);
     expect(lendzi.page?.cta?.primary.href).toBe("/intro");
   });
 
@@ -102,9 +102,9 @@ describe("services content", () => {
     expect(servicesPage.faqItems().length).toBe(servicesPage.faqQuestions.length);
   });
 
-  it("offers Grow and Scale retainers, Scale at the current price", () => {
-    expect(retainers.tiers.map((t) => t.name)).toEqual(["Grow", "Scale"]);
-    expect(retainers.tiers[1].price).toBe("$16,000");
+  it("offers one Design Partner retainer, from $8,000/mo", () => {
+    expect(retainers.tiers.map((t) => t.name)).toEqual(["Design Partner"]);
+    expect(retainers.tiers[0].price).toBe("From $8,000");
   });
 
   it("shows Audit and Diagnostic but not Build", () => {
@@ -113,7 +113,7 @@ describe("services content", () => {
 
   it("shows the approved Diagnostic and Retainers overview prices", () => {
     expect(servicesPage.offers.map(({ name, price }) => [name, price])).toEqual([
-      ["Retainers", "From $8,000/mo"],
+      ["Design Partner", "From $8,000/mo"],
       ["Activation Diagnostic", "$6,000"],
     ]);
   });
@@ -132,18 +132,15 @@ describe("services content", () => {
     ]);
   });
 
-  it("keeps Grow and Scale at their approved monthly prices", () => {
+  it("keeps the Design Partner at from $8,000 a month, priced per proposal", () => {
     expect(retainers.tiers.map(({ name, price, period }) => [name, price, period])).toEqual([
-      ["Grow", "$8,000", "/ month"],
-      ["Scale", "$16,000", "/ month"],
+      ["Design Partner", "From $8,000", "/ month"],
     ]);
+    expect(retainers.tiers[0].description).toMatch(/^Priced per proposal\./);
   });
 
-  it("keeps all three founder-approved Grow features", () => {
-    expect(retainers.tiers[0].features.map(({ title }) => title)).toEqual([
-      "20 hours of design expertise a month, available for all your needs.",
-      "Weekly design and strategy calls.",
-      "Spans web design, product design, brand and marketing support.",
-    ]);
+  it("shows the Design Partner from $8,000/mo on the homepage and /start", () => {
+    expect(homePricing.offers.find((o) => o.id === "offer-design-partner")?.price).toBe("From $8,000/mo");
+    expect(squeeze.pricing.offers.find((o) => o.id === "offer-design-partner")?.price).toBe("From $8,000/mo");
   });
 });

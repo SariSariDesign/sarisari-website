@@ -161,7 +161,7 @@ export const squeeze = {
         id: "offer-design-partner",
         name: "The Design Partner",
         summary: "Ongoing design and dev on an open roadmap, month to month.",
-        price: "Let's talk",
+        price: "From $8,000/mo",
         cta: { label: "Book a call", href: DESIGN_PARTNER_BOOKING_URL },
         features: ["Design and engineering team", "Open roadmap", `Starts within ${terms.startLeadTime}`, "Cancel anytime"],
       },
