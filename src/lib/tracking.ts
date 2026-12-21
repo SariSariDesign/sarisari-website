@@ -7,6 +7,7 @@
  * 3. Google Tag Manager loads only on the production hostnames.
  * 4. dataLayer events the site pushes itself: `generate_lead`, `booking_success` and
  *    `cta_clicked` (a click on a `data-track` element; the label only).
+ * 5. PostHog follows Consent Mode's EEA, UK and Switzerland default and skips opted-out visitors.
  *
  * Items 1–3 run as one inline <script> at the top of <head> (see `trackingBootScript`).
  * It decides at runtime in the browser from `location.hostname`, not at build time or during
@@ -17,23 +18,15 @@
 
 import { DIAGNOSTIC_URL, SCORECARD_URL } from "@/content/site";
 import { BOOKING_OFFERS, offerForCalendlyUrl, resolveOffer } from "@/lib/booking";
+import { CONSENT_DENIED_REGIONS } from "@/lib/consent-regions";
+
+export { CONSENT_DENIED_REGIONS };
 
 /** Public container ID (it ships in page HTML). */
 export const GTM_ID = "GTM-WGXK2MTZ";
 
 /** GTM loads only when `location.hostname` is exactly one of these. */
 export const PRODUCTION_HOSTS = ["www.sarisari.design", "sarisari.design"] as const;
-
-/** ISO 3166-1 alpha-2 codes where all four signals default to denied: EU 27 + EEA (IS, LI, NO) + UK + CH. */
-export const CONSENT_DENIED_REGIONS = [
-  // EU 27
-  "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE",
-  "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE",
-  // Rest of the EEA
-  "IS", "LI", "NO",
-  // United Kingdom (Google uses GB) and Switzerland
-  "GB", "CH",
-] as const;
 
 export const CONSENT_SIGNALS = ["ad_storage", "ad_user_data", "ad_personalization", "analytics_storage"] as const;
 

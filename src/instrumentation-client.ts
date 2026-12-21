@@ -1,17 +1,24 @@
 import posthog from "posthog-js";
-import { applyPostHogConsent } from "@/lib/posthog-consent";
-import { isProductionHost } from "@/lib/tracking";
+import { applyPostHogConsent, shouldStartPostHog } from "@/lib/posthog-consent";
+import { hasOptedOut, isProductionHost } from "@/lib/tracking";
 
 // Leave missing tokens unset and leave the client uninitialized rather than passing an empty or placeholder key.
 const rawToken = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
 const token = rawToken?.trim();
 
-// Previews and localhost never send to PostHog, same rule as GTM: production hostnames only.
+// Follow Consent Mode's EEA, UK and Switzerland default. Skip opted-out visitors.
 if (!token) {
   if (process.env.NODE_ENV === "development") {
     console.error("NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN is configured");
   }
-} else if (isProductionHost(window.location.hostname)) {
+} else if (
+  shouldStartPostHog({
+    hostname: window.location.hostname,
+    cookie: document.cookie,
+    previewFlag: process.env.NEXT_PUBLIC_POSTHOG_PREVIEW,
+    optedOut: hasOptedOut(),
+  })
+) {
   posthog.init(token, {
     api_host: "/ingest",
     ui_host: process.env.NEXT_PUBLIC_POSTHOG_HOST?.includes("eu.") ? "https://eu.posthog.com" : "https://us.posthog.com", // The PostHog app for your region
@@ -22,6 +29,8 @@ if (!token) {
     // Turn on debug in development mode
     debug: process.env.NODE_ENV === "development",
   });
-  // "Your privacy choices" turns PostHog off too: now if already chosen, or when chosen later.
   applyPostHogConsent(posthog);
+  if (!isProductionHost(window.location.hostname)) {
+    posthog.register({ ss_env: "preview" });
+  }
 }
