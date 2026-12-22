@@ -16,7 +16,7 @@ export const DESIGN_PARTNER_BOOKING_URL = "https://calendly.com/sarisari/the-des
  * BOOKING_URL (30 min). The /start ads page and /contact still use BOOKING_URL directly.
  */
 export const INTRO_URL = "/intro";
-export const DIAGNOSTIC_URL = "https://activation-diagnostic.sarisari.design/";
+export const DIAGNOSTIC_URL = "/services/activation-diagnostic";
 /** Free activation scorecard (lead magnet). Standalone page; backend in /api/scorecard-request. */
 export const SCORECARD_URL = "/scorecard-preview";
 export const CONTACT_EMAIL = "hello@sarisari.design"; // ⚠️ confirm address
@@ -62,17 +62,17 @@ export const hero = {
     // name as a wordmark. ⚠️ confirm logo permissions before launch.
     logos: [
       { name: "Selfbook", mark: "/logos/selfbook.png" },
-      { name: "Silk & Sonder", mark: null },
+      { name: "Silk & Sonder", mark: "/logos/silksonder.png" },
       { name: "Lions & Lambs", mark: "/logos/lionslambs.png" },
       { name: "SWS Gifts", mark: null },
       { name: "Liberty Call", mark: null },
-      { name: "Funding Solutions", mark: null },
+      { name: "Funding Solutions", mark: "/logos/fundingsolutions.png" },
       { name: "Lendzi", mark: "/logos/lendzi.png" },
       { name: "Signal Verified", mark: "/logos/signalverified.png" },
       { name: "NutriSnap", mark: null },
-      { name: "Disco", mark: null },
-      { name: "Nervana", mark: null },
-      { name: "Kenchan", mark: null },
+      { name: "Disco", mark: "/logos/disco.svg" },
+      { name: "Nervana", mark: "/logos/nervana.png" },
+      { name: "Kenchan", mark: "/logos/kenchan.png" },
       { name: "Kocah", mark: null },
     ],
   },
@@ -462,7 +462,7 @@ export const homePricing = {
     },
     {
       id: "offer-diagnostic",
-      kicker: "28 days",
+      kicker: "4 weeks",
       name: "The Diagnostic",
       price: "$6,000",
       bestFor: "Finding the biggest problem in a flow and redesigning the solution.",
@@ -537,7 +537,7 @@ export const pricing = {
       name: "Diagnostic",
       price: "$6,000",
       body: "We find the highest-impact fix, whether that's activation, conversion, or retention, and deliver a redesigned prototype you can implement. Best if you know where the leak is and want the fix.",
-      cta: { label: "See the diagnostic", href: DIAGNOSTIC_URL },
+      cta: { label: "Book a call", href: DIAGNOSTIC_BOOKING_URL },
     },
     {
       id: "offer-build",
@@ -752,7 +752,73 @@ export const diagnostic = {
   intro:
     "Most products lose people between sign-up and the first moment of value. We find exactly where, and redesign it.", // ⚠️ drafted
   tiers: pricing.offers.filter((o) => o.name !== "Build"),
-  cta: { label: "Open the diagnostic", href: DIAGNOSTIC_URL },
+  cta: { label: "Book a call", href: DIAGNOSTIC_BOOKING_URL },
+  secondary: { label: "Get free Scorecard", href: SCORECARD_URL },
+  // Carried over from the retired activation-diagnostic.sarisari.design page, on the
+  // current ladder (4 weeks).
+  deliverablesHeading: "What you get",
+  deliverables: [
+    {
+      title: "Activation Scorecard",
+      body: "A 0–100 score across ~11 UX dimensions, benchmarked against top performers in your vertical, with the top 5 friction areas.",
+    },
+    {
+      title: "Annotated flow map",
+      body: "Every screen in the flow, each drop-off risk marked and ranked by severity, with a recommendation for each.",
+    },
+    {
+      title: "Redesigned prototype",
+      body: "Your critical path redesigned in Figma, clickable: 5–8 screens from entry to the moment a user sees value.",
+    },
+    {
+      title: "Validation guide",
+      body: "How to test the prototype's assumptions with real users, so you see the numbers move instead of taking our word for it.",
+    },
+    {
+      title: "90-day roadmap",
+      body: "One page on what to do next, mapped to your activation metrics. Useful whether you work with us again or not.",
+    },
+  ],
+  phasesHeading: "4 weeks, one flow",
+  phases: [
+    {
+      when: "Week 1",
+      title: "Diagnose",
+      body: "A discovery call, then we walk your product as a new user, pull your data and benchmark you. You get the scorecard and flow map.",
+    },
+    {
+      when: "Weeks 2–3",
+      title: "Design",
+      body: "One direction for the critical path, not ten. A mid-point check-in catches misalignment early. You get the prototype and its rationale.",
+    },
+    {
+      when: "Week 4",
+      title: "Deliver",
+      body: "One round of feedback, then a results call: the diagnosis, the prototype and your 90-day roadmap.",
+    },
+  ],
+  clockNote:
+    "The clock starts once we have product access, analytics access (if you have it) and a point of contact.",
+  fitHeading: "Is it a fit?",
+  fit: {
+    yes: {
+      label: "Built for you if",
+      items: [
+        "You're a Seed to Series A startup that needs to show activation, not just signups.",
+        "Your product is live, with real users moving through a real flow.",
+        "Your users make decisions that take trust: sharing data, following a protocol, acting on an AI recommendation.",
+        "You want proof a partner is worth it before a retainer or a design hire.",
+      ],
+    },
+    no: {
+      label: "Not the right fit if",
+      items: [
+        "You're pre-launch, with no users in the flow yet.",
+        "You need production code or developer handoff. This is a diagnosis and a prototype, not a build.",
+        "You want ten directions to choose from. We make one defensible call and show our work.",
+      ],
+    },
+  },
 };
 
 /** /contact: Calendly is the primary path; the Say Hello form is the secondary. */

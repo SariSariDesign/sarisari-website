@@ -145,7 +145,7 @@ export const squeeze = {
         summary: "Redesign your biggest leak and get a 90-day plan for the rest.",
         price: "$6,000",
         cta: { label: "Book a call", href: DIAGNOSTIC_BOOKING_URL },
-        features: ["28 days", "UX scorecard", "Screen-by-screen teardown", "Redesigned prototype", "Usability testing guide", "90-day roadmap"],
+        features: ["4 weeks", "UX scorecard", "Screen-by-screen teardown", "Redesigned prototype", "Usability testing guide", "90-day roadmap"],
       },
       {
         id: "offer-design-plus",

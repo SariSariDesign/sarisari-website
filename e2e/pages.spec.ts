@@ -65,15 +65,14 @@ test.describe("/services", () => {
     await expectNoSeriousA11yViolations(page);
   });
 
-  test("diagnostic shows Audit + Diagnostic, links to the app, and hides Build", async ({ page }) => {
+  test("diagnostic shows Audit + Diagnostic, the 4-week detail, and hides Build", async ({ page }) => {
     await page.goto("/services/activation-diagnostic");
     await expect(page.getByText("$1,500")).toBeVisible();
     await expect(page.getByText("$6,000")).toBeVisible();
     await expect(page.getByText("Let's talk")).toHaveCount(0);
-    await expect(page.getByRole("link", { name: /open the diagnostic/i })).toHaveAttribute(
-      "href",
-      /activation-diagnostic\.sarisari\.design/,
-    );
+    await expect(page.getByRole("heading", { name: "4 weeks, one flow" })).toBeVisible();
+    await expect(page.locator('a[href*="activation-diagnostic.sarisari.design"]')).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Book a call" }).first()).toHaveAttribute("href", /calendly\.com\/sarisari\//);
     await expectNoSeriousA11yViolations(page);
   });
 });
