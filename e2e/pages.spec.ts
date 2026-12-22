@@ -72,7 +72,8 @@ test.describe("/services", () => {
     await expect(page.getByText("Let's talk")).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "4 weeks, one flow" })).toBeVisible();
     await expect(page.locator('a[href*="activation-diagnostic.sarisari.design"]')).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Book a call" }).first()).toHaveAttribute("href", /calendly\.com\/sarisari\//);
+    // Calendly buttons route through the on-site /intro?offer=… page.
+    await expect(page.getByRole("link", { name: "Book a call" }).first()).toHaveAttribute("href", /^\/intro\b/);
     await expectNoSeriousA11yViolations(page);
   });
 });
