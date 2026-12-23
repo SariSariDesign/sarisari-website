@@ -360,7 +360,7 @@ export const about = {
     },
     {
       name: "Patricia Capiral",
-      role: "Head of Design & Co-Founder",
+      role: "Chief Creative Officer & Co-Founder",
       bio: "Designer. Previously Selfbook, Silk & Sonder.",
       photo: "/team/patricia-capiral.jpg",
     },

@@ -190,7 +190,7 @@ export default function Privacy() {
           heading: "Contact",
           body: (
             <p>
-              Sari Sari Design LLC, Los Angeles, California. {mail}
+              Sari Sari Design LLC, Sacramento, California. {mail}
             </p>
           ),
         },
