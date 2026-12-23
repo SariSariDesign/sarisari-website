@@ -142,7 +142,7 @@ export const kenchanRamen: CaseStudy = {
         title: "From hypothesis test to a long-term revenue channel.",
         paragraphs: [
           "By separating the validation question from the infrastructure cost, we shipped a converting feature in an afternoon that a traditional build path would have taken six to eight weeks and $13K+ to produce.",
-          "The Build A Bundle feature became Kenchan Ramen's single largest revenue driver, not through building the most sophisticated solution, but by building the right one.",
+          "The Build A Bundle feature became one of the brand's largest revenue drivers, not through building the most sophisticated solution, but by building the right one.",
         ],
       },
       {

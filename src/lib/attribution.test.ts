@@ -91,7 +91,7 @@ describe("isBookingUrl", () => {
     "https://calendly.com.example.io/sarisari/30min",
     "https://notcalendly.com/sarisari/30min",
     "https://www.calendly.com/sarisari/30min",
-    "https://activation-diagnostic.sarisari.design/",
+    "/services/activation-diagnostic",
     "/contact",
     "/intro?offer=call",
     "mailto:hello@sarisari.design",
@@ -133,8 +133,8 @@ describe("withUtm", () => {
   });
 
   it("leaves other links alone", () => {
-    expect(withUtm("https://activation-diagnostic.sarisari.design/", utm)).toBe(
-      "https://activation-diagnostic.sarisari.design/",
+    expect(withUtm("/services/activation-diagnostic", utm)).toBe(
+      "/services/activation-diagnostic",
     );
     expect(withUtm("http://calendly.com/sarisari/30min", utm)).toBe("http://calendly.com/sarisari/30min");
     expect(withUtm("/scorecard-preview", utm)).toBe("/scorecard-preview");
@@ -248,8 +248,8 @@ describe("attributedBookingUrl", () => {
   it("leaves non-Calendly links alone", () => {
     visit("/start?utm_source=google");
     expect(attributedBookingUrl("/intro?offer=call")).toBe("/intro?offer=call");
-    expect(attributedBookingUrl("https://activation-diagnostic.sarisari.design/")).toBe(
-      "https://activation-diagnostic.sarisari.design/",
+    expect(attributedBookingUrl("/services/activation-diagnostic")).toBe(
+      "/services/activation-diagnostic",
     );
   });
 });

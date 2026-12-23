@@ -316,15 +316,15 @@ Rules you must follow:
 
           <div className="fcta">
             <span className="ovl">Ready to go deeper?</span>
-            <h3>Get the full 21-Day Activation Diagnostic.</h3>
+            <h3>Get the full 4-week Activation Diagnostic.</h3>
             <p>
-              This preview scored what we can reach from outside. The 21-Day Activation Diagnostic scores the core flow of
+              This preview scored what we can reach from outside. The 4-week Activation Diagnostic scores the core flow of
               your actual product, with test-environment access, a senior-designer walkthrough, and your analytics folded
               in. You also get the screen-by-screen Annotated User Journey Map, an end-to-end prototype of the fixed flow,
               and a 90-day product roadmap.
             </p>
-            <a href="https://activation-diagnostic.sarisari.design" className="cta-btn">
-              Book an Intro Call
+            <a href="/services/activation-diagnostic" className="cta-btn">
+              Explore the Diagnostic
             </a>
           </div>
 
