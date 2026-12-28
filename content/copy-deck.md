@@ -19,8 +19,9 @@
 - Wordmark: lowercase italic-serif **sarisari** (nav + footer). ✅
 - Nav links: **Home · Work · Services · Process · About** + CTA **Book a Call** ✅ (Work/Services are routes; Process/About are homepage anchors)
 - Nav CTA: **Book a Call** → Calendly (`https://calendly.com/sarisari/30min`) ✅
-- Booking URL (all primary CTAs): `https://calendly.com/sarisari/30min`
-- Diagnostic URL: `https://activation-diagnostic.sarisari.design/`
+- General booking URL: `https://calendly.com/sarisari/30min`
+- Diagnostic URL: "Learn about the diagnostic" → `/services/activation-diagnostic`
+- Diagnostic CTA: "Book a call" → `https://calendly.com/sarisari/sari-sari-activation-sprint-intro-call`
 - Contact email: `hello@sarisari.design` ⚠️ confirm address
 - LinkedIn: `https://www.linkedin.com/company/sarisaridesign` ⚠️ confirm URL
 
@@ -100,50 +101,59 @@
 - Pull-quote (italic serif): "A short shelf of things we do well, for people we know by name." ✅
 - Origin (the sari-sari-store metaphor, kept): "A sari-sari store is the small neighborhood shop in the Philippines: it stocks exactly what its street needs, and the owner knows every customer by name. That's how we run this studio — a few services we're genuinely good at, for a small number of clients we know well. Much of our work has been with health and wellness companies, where trust and retention are the whole business." ✅
 
-## 7. Pricing (two tabs)
+## 7. Pricing
 
-- Eyebrow: "Pricing" ✅
-- Headline: "One core offer, priced plainly." ✅
-- Intro: "A monthly retainer as your embedded design and development team. If that's more than you're ready to commit to, there's a shorter way to try us." ✅
-- Tab labels: "Ongoing partnership" / "Want a taste first?" ✅
+- Headline: "Ready to get started?"
 
-### Retainer (default tab) ✅
+### Design+ · 3-Month Minimum
 
-- Price: **$16,000 / month**
-- Description: "Your embedded design and development team, month to month. For growth-stage companies with a live product and more roadmap than capacity. Not for you if you're pre-product-market-fit, need a logo, or want someone to manage an existing design org."
-- Terms: "Monthly, no long-term contract. 3-month minimum engagement, 30 days notice to stop or pause." ⚠️ *(the "3-month" minimum and "30 days" notice are drafted engagement terms — see Follow-ups)*
-- CTA: "Book an intro call" → Calendly
-- Five feature rows (title · body), all ✅:
-  1. "Ship multiple product initiatives simultaneously, not sequentially." — "We own the full product lifecycle from research through front-end build, running parallel on your highest-priority workstreams so nothing stalls waiting for the right hire."
-  2. "Your team ships 2–3x faster with a system that scales." — "A production-grade design system with reusable components, design tokens, and usage guidelines. New features get assembled, not designed from scratch."
-  3. "Build the right things, not just build things right." — "We work on your roadmap, surface product opportunities your team hasn't seen, and help prioritize what to build next based on user impact and your next funding stage."
-  4. "Senior product leadership, not a rotating cast." — "Dedicated senior designers and engineers who learn your product deeply and operate with the context and ownership of in-house leads — not contractors."
-  5. "Zero onboarding drag, zero status theater." — "We work inside your Slack, Figma, and project management tools. Syncs are reserved for alignment, not status updates."
+- Price: **$8,000+ / month**
+- Summary: "A senior team that designs and ships one defined project."
+- CTA: "Book a call" → `https://calendly.com/sarisari/design-plus`
+- Secondary: "Need Design+Development?" → `/services/retainers`
+- Features ⚠️:
+  1. "One defined project." — "A launch, a redesign or a new feature set, scoped up front."
+  2. "Shipped in 90 days." — "A set timeline with a ship date."
+  3. "We build it, or guide your developers." — "Design + dev guidance from $8K/mo, or design + development from $16K/mo."
+  4. "Diagnostic fee credited." — "If you start within 30 days of your Diagnostic."
 
-### Activation Diagnostic (try-first tab) ✅
+### Start smaller, or stay longer
 
-- Tag: "Try us first" · Label: "Activation Diagnostic"
-- Price: **21 days / $2,500**
-- Headline: "Not ready for the full retainer? Start with three weeks."
-- Description: "We diagnose, redesign, and prototype your highest-impact flow. You end up with a working prototype, the reasons your users stall, and a prioritized roadmap — whether or not you keep us on."
-- CTA: "See the diagnostic" → `activation-diagnostic.sarisari.design`
-- Three rows (title · body), all ✅:
-  1. "Week 1 — where growth is actually leaking" — "User sessions and funnel data, ending in the one step costing you the most."
-  2. "Weeks 2–3 — a redesigned flow you can click" — "A working prototype of the fix, tested with your users, ready for your engineers."
-  3. "Day 21 — the roadmap, yours either way" — "Prioritized next moves with the reasoning, so you can run them with us or without us."
+#### The Audit · 7 days
+
+- Price: **$1,500**
+- Best for: "Finding clarity on where users leave any single flow."
+- Includes: "A scorecard and a teardown."
+- CTA: "Book a call" → `https://calendly.com/sarisari/the-audit`
+
+#### The Diagnostic · 4 weeks
+
+- Price: **$6,000**
+- Best for: "Finding the biggest problem in a flow and redesigning the solution."
+- Includes: "A scorecard, teardown, redesigned prototype, validation guide and 90-day roadmap."
+- CTA: "Book a call" → `https://calendly.com/sarisari/sari-sari-activation-sprint-intro-call`
+
+#### The Design Partner · Ongoing
+
+- Price: **From $8,000/mo**
+- Best for: "Fast-moving teams that need ongoing support on an open roadmap."
+- Includes: "A senior design and engineering team. Cancel anytime."
+- CTA: "Book a call" → `https://calendly.com/sarisari/the-design-partner`
 
 ## 8. FAQ
 
 - Eyebrow: "FAQ" ✅
 - Headline: "The questions people actually ask." ✅
-- Seven Q&A (sentence-case questions, single-open accordion), all ✅ *(answers interpolate the drafted engagement terms flagged in Follow-ups):*
-  1. **How soon can you start?** — "Usually within two weeks of a signed agreement, and the diagnostic can start faster than a retainer. We hold a limited number of clients at once, so we'll give you the real date on the call."
-  2. **What if it isn't working?** — "You give 30 days notice and stop paying. No wind-down fees, no penalty. We'd rather part cleanly than hold a client who isn't getting value."
+- Q&A (sentence-case questions, single-open accordion):
+  1. **How soon can you start?** — "Usually within two weeks of a signed agreement. The Audit and Diagnostic can start sooner. We keep a limited number of clients, so we'll confirm your date on the call."
+  2. **What if it isn't working?** — "On Design Partner, give 30 days notice and stop paying, with no wind-down fees or penalties. Design+ has a 3-month minimum. We'd rather part cleanly than hold a client who isn't getting value."
   3. **Who owns the IP and the files?** — "You do, from the first invoice. Design files, code, research recordings — everything lives in accounts you control, and it stays yours if we stop working together."
-  4. **Can we pause the retainer?** — "Yes, with 30 days notice. Pausing holds your slot for 30 days; after that we may fill it and you'd rejoin when one opens."
+  4. **Can we pause our partnership?** — "Pause anytime. We hold your slot for 30 days. After that we may fill it, and you'd restart when one opens."
   5. **What happens when we hire an in-house design lead?** — "We help you hire them and hand over cleanly — files, systems, context. We'd rather be the bridge to your in-house team than the reason you never build one."
   6. **What do we need ready before starting?** — "A decision-maker who can join a weekly review, access to your analytics and customers, and one owner on your side for approvals. That's it — we handle the rest of the setup in week one."
   7. **Do you only work with health and wellness companies?** — "No. Much of our work has been there, because trust and retention are everything in that category, and those are the problems we're best at. Any growth-stage consumer software company with the same pressures is a fit."
+  8. **What's the difference between Design+ and Design Partner?** — "Design+ is one defined project on a set 90-day timeline. Design Partner is ongoing, with an open roadmap you steer month to month."
+  9. **Does the Diagnostic fee count toward Design+?** — "Yes. Sign Design+ within 30 days of your Diagnostic delivery and the fee is credited toward it."
 
 ## 9. Footer CTA (navy band) ✅
 
@@ -171,12 +181,6 @@ Client: Kenchan Ramen · Partner: Kocah). Remaining gaps: figure images + captio
 Everything drafted-but-unconfirmed (flagged ⚠️ in `site.ts`). **Do not fabricate** —
 these need real answers from Zach/Patti before launch:
 
-- **Engagement terms** (drafted in `site.ts` `terms`, interpolated into pricing terms +
-  FAQ answers):
-  - Minimum engagement — currently "3-month" ⚠️
-  - Notice period — currently "30 days" ⚠️
-  - Pause-hold period — currently "30 days" ⚠️
-  - Start lead time — currently "two weeks" ⚠️
 - **Client slots** (footer CTA availability line): N = "2", quarter = "Q3 2026" ⚠️
 - **CONTACT_EMAIL** — `hello@sarisari.design` ⚠️ confirm address
 - **LINKEDIN_URL** — `linkedin.com/company/sarisaridesign` ⚠️ confirm URL
@@ -199,6 +203,6 @@ The sub-pages are not part of the one-pager above. Their copy lives in `src/cont
 |---|---|
 | `/work` | `workIndex` (cards come from `src/content/case-studies`) |
 | `/services` | `servicesPage` (reuses `services.cards` and a subset of `faq`) |
-| `/services/retainers` | `retainers` (Grow vs. Scale) |
+| `/services/retainers` | `retainers` (Design Partner · From $8,000/mo · Priced per proposal.) |
 | `/services/activation-diagnostic` | `diagnostic` |
 | `/contact` | `contact` (Calendly embed + Say Hello form) |

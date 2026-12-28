@@ -289,7 +289,7 @@ describe("data-track labels", () => {
 
   it("keeps the other destinations' labels", () => {
     expect(ctaTrack("thank_you", "/")).toBe("thank_you_home");
-    expect(ctaTrack("nav", "https://activation-diagnostic.sarisari.design/")).toBe("nav_diagnostic_app");
+    expect(ctaTrack("nav", "/services/activation-diagnostic")).toBe("nav_diagnostic_app");
     expect(ctaTrack("nav", "")).toBe("nav_link");
   });
 

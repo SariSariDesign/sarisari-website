@@ -145,7 +145,7 @@ export const squeeze = {
         summary: "Redesign your biggest leak and get a 90-day plan for the rest.",
         price: "$6,000",
         cta: { label: "Book a call", href: DIAGNOSTIC_BOOKING_URL },
-        features: ["28 days", "UX scorecard", "Screen-by-screen teardown", "Redesigned prototype", "Usability testing guide", "90-day roadmap"],
+        features: ["4 weeks", "UX scorecard", "Screen-by-screen teardown", "Redesigned prototype", "Usability testing guide", "90-day roadmap"],
       },
       {
         id: "offer-design-plus",
@@ -161,7 +161,7 @@ export const squeeze = {
         id: "offer-design-partner",
         name: "The Design Partner",
         summary: "Ongoing design and dev on an open roadmap, month to month.",
-        price: "Let's talk",
+        price: "From $8,000/mo",
         cta: { label: "Book a call", href: DESIGN_PARTNER_BOOKING_URL },
         features: ["Design and engineering team", "Open roadmap", `Starts within ${terms.startLeadTime}`, "Cancel anytime"],
       },

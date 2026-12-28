@@ -1,4 +1,4 @@
-import { SCORECARD_URL } from "../site";
+import { DIAGNOSTIC_URL, INTRO_URL } from "../site";
 import type { CaseStudy } from "./types";
 
 /**
@@ -35,8 +35,8 @@ export const disco: CaseStudy = {
       headline: "Find the activation problems worth fixing first.",
       subhead:
         "The Diagnostic pinpoints where users lose momentum and gives you a clear plan to drive session-one value. Know what to fix next and where to focus your team's limited runway.",
-      primary: { label: "Explore The Diagnostic", href: "https://activation-diagnostic.sarisari.design/" },
-      secondary: { label: "Get Free Scorecard", href: SCORECARD_URL },
+      primary: { label: "Book a call", href: INTRO_URL },
+      secondary: { label: "Explore The Diagnostic", href: DIAGNOSTIC_URL },
     },
     blocks: [
       {

@@ -35,9 +35,8 @@ describe("general booking buttons", () => {
   });
 
   it.each([
-    ["Grow", retainers.tiers[0], "retainer_grow_book_call"],
-    ["Scale", retainers.tiers[1], "retainer_scale_book_call"],
-    ["unnamed panel", pricing.retainer, "retainer_scale_book_call"],
+    ["Design Partner", retainers.tiers[0], "retainer_design_partner_book_call"],
+    ["unnamed panel", pricing.retainer, "retainer_design_partner_book_call"],
   ] as const)("retainer panel (%s): goes to /intro in the same tab", (_name, retainer, label) => {
     const { container } = render(<RetainerPanel retainer={retainer} />);
     const link = tracked(container, label);

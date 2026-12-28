@@ -11,7 +11,7 @@ import { routeMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = routeMetadata("/services/retainers");
 
-/** Grow vs Scale, one RetainerPanel per tier. */
+/** The Design Partner retainer, one RetainerPanel per tier. */
 export default function RetainersPage() {
   return (
     <>

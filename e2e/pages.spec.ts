@@ -44,7 +44,7 @@ test.describe("/services", () => {
     await page.goto("/services");
     await expect(page.getByText("$6,000", { exact: true })).toBeVisible();
     await expect(page.getByText("From $8,000/mo", { exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: /compare retainers/i })).toHaveAttribute("href", "/services/retainers");
+    await expect(page.getByRole("link", { name: /learn about design partner/i })).toHaveAttribute("href", "/services/retainers");
     await expect(page.getByRole("link", { name: /learn about the diagnostic/i })).toHaveAttribute(
       "href",
       "/services/activation-diagnostic",
@@ -52,33 +52,30 @@ test.describe("/services", () => {
     await expectNoSeriousA11yViolations(page);
   });
 
-  test("retainers shows Grow and Scale", async ({ page }) => {
+  test("retainers shows the one Design Partner option", async ({ page }) => {
     await page.goto("/services/retainers");
-    await expect(page.getByText("Grow", { exact: true })).toBeVisible();
-    const grow = page.locator("div.grid").filter({ has: page.getByText("Grow", { exact: true }) });
-    const scale = page.locator("#offer-scale");
-    await expect(grow.getByText("$8,000", { exact: true })).toBeVisible();
-    await expect(grow.getByText("/ month", { exact: true })).toBeVisible();
-    await expect(scale.getByText("$16,000", { exact: true })).toBeVisible();
-    await expect(scale.getByText("/ month", { exact: true })).toBeVisible();
-    for (const title of [
-      "20 hours of design expertise a month, available for all your needs.",
-      "Weekly design and strategy calls.",
-      "Spans web design, product design, brand and marketing support.",
-    ]) {
-      await expect(grow.getByText(title, { exact: true })).toBeVisible();
-    }
+    const partner = page.locator("#offer-design-partner");
+    await expect(partner.getByText("Design Partner", { exact: true })).toBeVisible();
+    await expect(partner.getByText("From $8,000", { exact: true })).toBeVisible();
+    await expect(partner.getByText("/ month", { exact: true })).toBeVisible();
+    await expect(partner.getByText(/^Priced per proposal\./)).toBeVisible();
+    await expect(partner.getByRole("link", { name: "Book an intro call" })).toHaveAttribute("href", "/intro");
+    await expect(page.getByText("Grow", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("$16,000", { exact: true })).toHaveCount(0);
     await expectNoSeriousA11yViolations(page);
   });
 
-  test("diagnostic shows Audit + Diagnostic, links to the app, and hides Build", async ({ page }) => {
+  test("diagnostic shows Audit + Diagnostic, the 4-week detail, and hides Build", async ({ page }) => {
     await page.goto("/services/activation-diagnostic");
     await expect(page.getByText("$1,500")).toBeVisible();
     await expect(page.getByText("$6,000")).toBeVisible();
     await expect(page.getByText("Let's talk")).toHaveCount(0);
-    await expect(page.getByRole("link", { name: /open the diagnostic/i })).toHaveAttribute(
+    await expect(page.getByRole("heading", { name: "4 weeks, one flow" })).toBeVisible();
+    await expect(page.locator('a[href*="activation-diagnostic.sarisari.design"]')).toHaveCount(0);
+    // Calendly link, or the on-site /intro?offer=… page once the client rewrites it.
+    await expect(page.getByRole("link", { name: "Book a call" }).first()).toHaveAttribute(
       "href",
-      /activation-diagnostic\.sarisari\.design/,
+      /^\/intro\b|^https:\/\/calendly\.com\/sarisari\//,
     );
     await expectNoSeriousA11yViolations(page);
   });
